@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Os passos do Mestre</title>
+<meta name="claude:search" content="Jogo bíblico em português, de exploração e mistério, com um quiz do Novo Testamento. A pessoa caminha como Jesus por um mapa ilustrado da Galileia à Judeia, conversa com personagens, junta pistas e resolve oito mistérios dos Evangelhos, cada um com a passagem para ler. Visto de cima, estilo RPG, em púrpura, dourado e azul do lago. Bible adventure game, Bible quiz.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Marcellus&display=swap">
+<style>
+:root{--tyr:#4a1440;--tyr2:#6d2560;--wh:#fffdf8;--ink:#2b1026;--teal:#0b7d78;--soft:#f3e7ef;--gold:#f6cf6b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--tyr);color:var(--ink);color-scheme:light;font:17px/1.5 "Alegreya Sans",Candara,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:700 17px/1.2 "Alegreya Sans",Candara,sans-serif;min-height:46px;padding:10px 20px;border:0;border-radius:10px;background:var(--tyr);color:#fff;cursor:pointer}
+button:hover{background:var(--tyr2)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+button.alt{background:#fff;color:var(--tyr);box-shadow:inset 0 0 0 2px var(--tyr)}
+button.alt:hover{background:var(--soft)}
+[hidden]{display:none!important}
+#app{position:relative;height:100%;overflow:hidden}
+#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#hud{position:absolute;inset:0 0 auto;display:flex;gap:12px;align-items:center;padding:10px 16px;background:var(--tyr);color:#fff}
+#goal{flex:1;line-height:1.25}
+#goal b{display:block;font:400 20px/1.15 Marcellus,Georgia,serif}
+#goal span{font-size:16px}
+#hud button{background:var(--tyr2);padding:8px 14px}
+#hud button:hover{background:#86357a}
+#joy{position:absolute;left:0;top:0;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;background:#4a144059;box-shadow:inset 0 0 0 3px #ffffffb3;pointer-events:none}
+#joy i{position:absolute;left:36px;top:36px;width:60px;height:60px;border-radius:50%;background:var(--wh);box-shadow:0 4px 0 #2b102666,inset 0 0 0 4px var(--tyr)}
+#joy.on{background:#4a144080}
+#map,#hud,#act{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#act{position:absolute;right:16px;bottom:46px;min-height:56px;background:var(--teal);box-shadow:0 5px 0 #07524f;width:max-content;max-width:calc(100% - 190px)}
+#act:hover{background:#0a6b67}
+#tip{position:absolute;left:50%;top:86px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--wh);padding:9px 16px;border-radius:10px;font-weight:700;text-align:center;box-shadow:0 4px 0 #0003;pointer-events:none}
+#veil{position:absolute;inset:0;z-index:5;background:#2b102688;display:flex;align-items:flex-end;justify-content:center;padding:16px}
+#box{position:relative;width:min(760px,100%);max-height:100%;overflow:auto;background:var(--wh);border-radius:16px;padding:22px clamp(18px,4vw,30px) 24px;display:grid;gap:14px}
+#box:focus{outline:0}
+.who{display:flex;gap:16px;align-items:center}
+.who canvas{width:84px;height:84px;border-radius:50%;background:#f0c987;flex:none}
+.who h2{font-size:27px}
+.ref{color:var(--teal);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.opts{display:grid;gap:9px}
+.opts button{text-align:left;background:var(--soft);color:var(--ink);font-weight:500;line-height:1.35}
+.opts button:hover:not(:disabled){background:#e6cfe0}
+.opts button:disabled{cursor:default}
+.opts .ok{background:var(--teal)!important;color:#fff;font-weight:700}
+.opts .no{background:#fff!important;color:#8a2338;box-shadow:inset 0 0 0 2px #c9657a;text-decoration:line-through}
+.say{background:var(--soft);border-radius:10px;padding:11px 15px}
+.jars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.jars button{background:none;padding:0}
+.jars svg{width:100%;display:block}
+@media(max-width:480px){.jars{grid-template-columns:repeat(3,minmax(0,1fr))}.jars svg{height:104px}}
+.crowd{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+.crowd button{display:grid;justify-items:center;gap:6px;background:var(--soft);color:var(--ink);font-weight:500;font-size:16px;line-height:1.25;padding:10px;align-content:start}
+.crowd canvas{width:64px;height:64px;border-radius:50%;background:#f0c987}
+.crowd .no{opacity:.45}
+#sea{position:relative;height:120px;border-radius:12px;background:linear-gradient(#3aa0b8,#125a80);overflow:hidden}
+#sea i{position:absolute;top:0;bottom:0;left:39%;width:22%;background:#ffffff38;border-inline:2px dashed #fff}
+#sea svg{position:absolute;top:36px;left:0;width:76px;margin-left:-38px}
+.lamps{display:inline-flex;gap:4px;vertical-align:middle}
+.lamps svg{width:34px;height:26px}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.log li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
+.log h3{font-size:20px}.log p{grid-column:1/-1}
+.bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--teal)}
+.big{font:400 52px/1 Marcellus,Georgia,serif;color:var(--tyr)}
+#cover{position:absolute;inset:0;overflow:auto;background:#f9c08a}
+#cover>svg{position:absolute;inset:0;width:100%;height:100%}
+#cover>div{position:relative;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:clamp(26px,6vh,64px) max(6vw,20px) clamp(24px,5vh,48px)}
+#cover h1{font-size:clamp(42px,8vw,76px);color:var(--tyr)}
+#cover header{display:grid;gap:12px;max-width:600px}
+#cover header p{font-size:19px;font-weight:500;max-width:30em}
+#cover footer{display:grid;gap:12px;color:#fff}
+#cover footer p{font-size:15px;max-width:44em}
+#cover .main{background:#fff;color:var(--tyr);min-height:54px;font-size:19px}
+#cover .main:hover{background:var(--soft)}
+#cover .alt{background:var(--tyr);color:#fff;box-shadow:inset 0 0 0 2px #fff}
+#cover .alt:hover{background:var(--tyr2)}
+@media(max-width:700px){#cover{background:#3a0f33}#cover>svg{height:calc(100% - 176px)}}
+</style></head><body>
+<div id="app">
+<canvas id="map" aria-label="Mapa do jogo: ande com o analógico ou com as setas"></canvas>
+<div id="hud"><div id="goal" aria-live="polite"></div><button id="bLog">Diário</button><button id="bSnd" aria-pressed="true">Som</button></div>
+<div id="tip" role="status" hidden></div>
+<div id="joy" aria-hidden="true"><i></i></div>
+<button id="act" hidden></button>
+<div id="veil" hidden><div id="box" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<section id="cover">
+<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7a98c"/><stop offset="1" stop-color="#ffe3a1"/></linearGradient>
+<linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd694"/><stop offset=".35" stop-color="#5fa9b5"/><stop offset="1" stop-color="#1c5f86"/></linearGradient>
+<linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a2f63"/><stop offset="1" stop-color="#3a0f33"/></linearGradient></defs>
+<path fill="url(#g1)" d="M0 0h1200v460H0z"/>
+<circle cx="560" cy="404" r="128" fill="#ffedbd"/><circle cx="560" cy="404" r="74" fill="#fffbe8"/>
+<path fill="#e79a86" d="M0 372q110-66 240-26t210 38q120-52 250-30t210-34 290-18v170H0z"/>
+<path fill="#bf6a7c" d="M0 408q150-34 270 2t190 26h230q130-52 260-46t250-44v120H0z"/>
+<path fill="#8d4470" d="M0 440q90-26 190-4t170 24H0zM1200 396q-130 16-210 42t-190 22h400z"/>
+<path fill="url(#g2)" d="M0 458h1200v230H0z"/>
+<g fill="#fff3c9"><path d="M470 468h180l-20 6H490zM492 486h140l-24 6h-98zM440 508h210l-30 7H480zM512 534h100l-16 7h-70zM474 566h170l-30 8H506zM520 600h90l-18 8h-54z" opacity=".85"/></g>
+<g><path fill="#fff6e2" d="M452 396q48 40 44 100h-46z"/><path fill="#e9c9a8" d="M452 396q18 44 10 100h-12z"/><path fill="#5a2a22" d="M446 390h6v124h-6z"/><path fill="#7a3b2a" d="M392 504q60 18 128-4-10 36-34 38h-58q-26-2-36-34z"/><path fill="#5a2a22" d="M400 520q56 14 112-2-10 20-26 20h-58q-18-2-28-18z"/><path fill="#2a6f8e" d="M404 542h108l-20 12h-70z"/></g>
+<path fill="#c98a4b" d="M0 668q220-46 470-18t420-24 310-20v194H0z"/>
+<path fill="url(#g3)" d="M0 700q260-50 520-14t680-40v154H0z"/>
+<g fill="#2c0a27"><path d="M1010 700q-16-150 14-270l12 2q-22 130-6 268z"/><path d="M1030 432q-80-50-124 16 60-32 124-8-70 4-88 72 44-52 92-62-18 46 4 96 14-52 4-94 58 12 82 64 0-68-78-72 62-20 116 22-36-76-130-34z"/></g>
+<g transform="translate(702 694)"><path fill="#2c0a27" opacity=".55" d="M-30 0q50 40 170 60L40-4z"/>
+<path fill="#fff8ea" d="M-38 2q6-120 14-172 24-16 50 0 12 60 18 172-40 14-82 0z"/><path fill="#d9b6a4" d="M8-176q10 2 18 6 12 60 18 172-12 6-26 7 6-100-10-185z"/>
+<path fill="#a02345" d="M-26-170q26-18 54 0 8 34 10 66-40 34-66 108-6 2-12-2 2-110 14-172z"/><path fill="#741535" d="M4-178q14 0 24 8 8 34 10 66-14 12-24 26 4-60-10-100z"/>
+<ellipse cx="1" cy="-198" rx="20" ry="24" fill="#5b2f1e"/><path fill="#5b2f1e" d="M-20-200q-6 34-2 46 22 10 46 0 4-18-3-46z"/><path fill="#7d452a" d="M-19-204q2-18 18-18-12 24-10 70-8 0-11-3-2-20 3-49z"/>
+<path fill="none" stroke="#5a2a22" stroke-width="6" stroke-linecap="round" d="M56 6L48-196"/><path fill="#fff8ea" d="M26-150q26 24 30 42l-12 10q-16-18-24-30z"/><circle cx="51" cy="-102" r="7" fill="#b9764f"/></g>
+</svg>
+<div><header><h1>Os passos do Mestre</h1><p>Caminhe como Jesus da Galileia à Judeia, ouça as pessoas, junte as pistas e resolva oito mistérios do Novo Testamento.</p></header>
+<footer><div class="row"><button id="bGo" class="main">Começar a caminhada</button><button id="bNew" class="alt" hidden>Recomeçar do zero</button><button id="bQuiz" class="alt">Só o quiz</button></div>
+<p>As falas são paráfrases dos Evangelhos, com a passagem indicada para você ler na sua Bíblia. O mapa é simplificado, e alguns figurantes foram imaginados para o jogo.</p></footer></div>
+</section>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),T=Math.PI*2,W=2200,H=2600,rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const mix=a=>{a=[...a];for(let i=a.length;i-->1;){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- aparência dos personagens ---------- */
+const L={
+ jesus:{r:'#fff8ea',m:'#a02345',s:'#c08457',h:'#5b2f1e',b:1,l:1},
+ maria:{r:'#dfe9f5',m:'#2f63a8',s:'#c99066',v:'#2f63a8'},
+ servo:{r:'#c98d4e',m:'#c98d4e',s:'#a86b42',h:'#2b1a14'},
+ mestre:{r:'#7d3f98',m:'#e0b04a',s:'#c08457',h:'#6b6b6b',b:1},
+ samar:{r:'#e08a3c',m:'#0b7d78',s:'#b87a4e',v:'#0b7d78'},
+ joao:{r:'#7fae6a',m:'#3e6d4c',s:'#c99066',h:'#4a2a1a'},
+ pedro:{r:'#4f86b3',m:'#e2c48d',s:'#b87a4e',h:'#8c8479',b:1},
+ jairo:{r:'#f2ead8',m:'#3b3f7a',s:'#c08457',h:'#3a2a22',b:1},
+ vizinha:{r:'#c65b6b',m:'#8e3350',s:'#a86b42',v:'#d98a96'},
+ filipe:{r:'#d8b05a',m:'#7a5a2a',s:'#b87a4e',h:'#2b1a14',b:1},
+ andre:{r:'#8d5a3c',m:'#d7d0bf',s:'#c08457',h:'#6a3b22',b:1},
+ menino:{r:'#f0c15a',m:'#d0702f',s:'#b87a4e',h:'#2b1a14',k:.74},
+ cobrador:{r:'#5a5f6e',m:'#b0413e',s:'#c99066',h:'#22181a',b:1},
+ pescador:{r:'#dcd3bd',m:'#417a8c',s:'#96603a',h:'#2b1a14'},
+ marta:{r:'#a8586f',m:'#e4d3c0',s:'#c08457',v:'#e4d3c0'},
+ irma:{r:'#64578f',m:'#b9a7d6',s:'#c08457',v:'#b9a7d6'},
+ tome:{r:'#587a4e',m:'#c8b27a',s:'#b87a4e',h:'#4a2a1a',b:1},
+ cego:{r:'#b59b72',m:'#7b6a4c',s:'#a86b42',h:'#77716a',b:1},
+ zaq:{r:'#1f8f7a',m:'#e8b93e',s:'#c99066',h:'#2b1a14',b:1,k:.84},
+ homem:{r:'#a7683c',m:'#4d2f45',s:'#a86b42',h:'#2b1a14',b:1},
+ cleopas:{r:'#c9a24c',m:'#6a3b22',s:'#c08457',h:'#8c8479',b:1},
+ amigo:{r:'#6c8fae',m:'#354a63',s:'#b87a4e',h:'#4a2a1a'},
+ mulher:{r:'#e8d9c6',m:'#8b6f5c',s:'#b87a4e',v:'#8b6f5c'}};
+
+/* ---------- os oito mistérios ---------- */
+const M=[
+{place:'Caná',x:520,y:430,title:'A festa sem vinho',ref:'João 2:1–11',
+ intro:'Há um casamento em Caná da Galileia. A música continua, mas os serventes cochicham, preocupados. Descubra o que está faltando e o que há na casa.',
+ npc:[['maria','Maria, sua mãe',-95,40,'“Eles não têm mais vinho.” Ela se vira para os serventes: “Façam tudo o que ele disser.”','João 2:3,5'],
+      ['servo','Servente',70,95,'“Temos aqui seis talhas de pedra, dessas usadas na purificação dos judeus. Em cada uma cabem duas ou três metretas de água.”','João 2:6'],
+      ['mestre','Mestre-sala',125,-5,'“Todos servem primeiro o bom vinho e, quando já beberam bastante, o inferior. É assim em toda festa.” Ele ainda não sabe do problema.','João 2:9–10']],
+ heart:[5,70,'Ir até as talhas'],
+ steps:[{t:'q',q:'As seis talhas estão ali. O que você diz aos serventes?',o:['Encham as talhas com água.','Comprem vinho na cidade vizinha.','Peçam aos convidados que voltem para casa.'],why:'Ele não manda comprar nem encerrar a festa. Lembre o que a casa já tem: talhas de pedra.'},
+        {t:'fill'}],
+ end:'Os serventes levam ao mestre-sala, e ele se espanta: “Você guardou o bom vinho até agora!” Só os serventes sabiam de onde vinha. Este foi o primeiro dos sinais de Jesus, e os discípulos creram nele.'},
+{place:'Sicar, em Samaria',x:820,y:1230,title:'A sede que volta',ref:'João 4:5–30',
+ intro:'Cansado da viagem, você chega ao poço de Jacó. É por volta da hora sexta, perto do meio-dia. Uma mulher vem tirar água, e há uma sede maior do que a do corpo.',
+ npc:[['joao','Discípulo',-140,85,'“Mestre, vamos à cidade comprar comida.” Eles saem, e você fica junto ao poço.','João 4:8'],
+      ['samar','Mulher samaritana',85,25,'“Como você, sendo judeu, pede de beber a mim, que sou samaritana?” Judeus e samaritanos não se davam.','João 4:9'],
+      ['homem','Morador de Sicar',150,-70,'“Este poço é fundo. Nosso pai Jacó o deixou para nós; ele mesmo bebeu daqui, com os filhos e o gado.”','João 4:11–12']],
+ heart:[0,52,'Sentar junto ao poço'],
+ steps:[{t:'q',q:'“O senhor não tem com que tirar água, e o poço é fundo”, diz ela. O que você oferece?',o:['Água viva: quem dela beber nunca mais terá sede.','Um balde novo para o poço.','Um caminho mais curto até a cidade.'],why:'Quem bebe do poço volta a ter sede. A oferta aqui é de outra natureza.'},
+        {t:'q',q:'Ela pergunta: “Devemos adorar neste monte ou em Jerusalém?”',o:['Os verdadeiros adoradores adorarão o Pai em espírito e em verdade.','Somente neste monte.','Somente em Jerusalém.'],why:'A resposta não escolhe um lugar. Ela fala de como adorar.'}],
+ end:'“Eu sei que o Messias vem”, diz ela. “Sou eu, que falo com você.” A mulher deixa o cântaro e corre à cidade: “Venham ver um homem que me disse tudo o que tenho feito!” E muitos vêm até ele.'},
+{place:'Cafarnaum',x:1090,y:370,title:'Quem tocou em mim?',ref:'Marcos 5:21–34',
+ intro:'Uma multidão aperta você por todos os lados. De repente, você percebe que de você saiu poder. Alguém tocou o seu manto com fé. Quem foi?',
+ npc:[['jairo','Jairo, chefe da sinagoga',-110,55,'“Minha filhinha está à morte. Venha, ponha as mãos sobre ela, para que viva!” No caminho até a casa dele, a multidão se juntou.','Marcos 5:22–24'],
+      ['pedro','Discípulo',60,105,'“O Senhor vê a multidão que o aperta e pergunta: quem tocou em mim?” Quem tocou veio por trás, no meio de toda essa gente.','Marcos 5:27,31'],
+      ['vizinha','Vizinha',135,10,'“Conheço uma mulher doente há doze anos. Gastou tudo o que tinha com médicos, e só piorou.” Procure uma mulher sem nada de valor, que agora treme.','Marcos 5:25–26,33']],
+ heart:[0,75,'Olhar ao redor'],
+ steps:[{t:'crowd'},
+        {t:'q',q:'Tremendo, ela se prostra e conta toda a verdade. O que você lhe diz?',o:['Filha, a sua fé a salvou. Vá em paz.','Você devia ter pedido licença.','Não conte a ninguém quem você é.'],why:'Ela esperava repreensão, mas é chamada por um nome de família.'}],
+ end:'Ela é curada do seu mal depois de doze anos. E a caminhada até a casa de Jairo continua: ali Jesus toma a menina pela mão e diz “Talitá cumi”, e ela se levanta (Marcos 5:41–42).'},
+{place:'Perto de Betsaida',x:1700,y:300,title:'O mistério dos doze cestos',ref:'João 6:1–13 e Lucas 9:10–17',
+ intro:'Cerca de cinco mil homens seguiram você até este lugar deserto, e já é tarde. Todos têm fome. Descubra quanta comida existe aqui.',
+ npc:[['filipe','Filipe',-120,55,'“Duzentos denários de pão não bastariam para que cada um recebesse um pedaço.”','João 6:7'],
+      ['andre','André',110,65,'“Está aqui um menino com cinco pães de cevada e dois peixinhos. Mas o que é isso para tanta gente?”','João 6:8–9'],
+      ['menino','Menino',150,95,'Ele estende o que trouxe: cinco pães de cevada e dois peixinhos.','João 6:9']],
+ heart:[0,60,'Reunir o povo'],
+ steps:[{t:'q',q:'Cinco pães, dois peixes e uma multidão. O que você faz?',o:['Mando que todos se assentem, dou graças e reparto.','Despeço todos com fome.','Guardo a comida só para os doze.'],why:'Havia muita relva naquele lugar, e ninguém foi mandado embora com fome.'},
+        {t:'collect'}],
+ end:'Todos comem até ficarem satisfeitos, e os pedaços que sobram enchem doze cestos. “Recolham o que sobrou, para que nada se perca.” Cinco pães nas mãos dele bastaram para uma multidão.'},
+{place:'Cafarnaum, à beira do lago',x:1090,y:370,title:'A moeda escondida',ref:'Mateus 17:24–27',
+ intro:'De volta a Cafarnaum, os cobradores do imposto do templo procuram Pedro. O pagamento virá do lugar mais improvável. Descubra de onde.',
+ npc:[['cobrador','Cobrador do templo',-55,125,'“O mestre de vocês não paga as duas dracmas?” Pedro responde que sim.','Mateus 17:24–25'],
+      ['pedro','Pedro',60,105,'Ele entra em casa e, antes que fale, você já sabe a pergunta: “Simão, de quem os reis da terra cobram impostos: dos filhos ou dos estranhos?”','Mateus 17:25'],
+      ['pescador','Pescador',155,95,'“O lago está bom hoje. Quem lançar o anzol logo pega alguma coisa.”','Personagem imaginado para o jogo']],
+ heart:[125,150,'Ir à beira do lago'],
+ steps:[{t:'q',q:'Se os reis cobram dos estranhos, e não dos filhos, por que pagar mesmo assim?',o:['Os filhos estão isentos, mas pagamos para não os escandalizar.','Porque os filhos devem mais que os estranhos.','Para sermos vistos como ricos.'],why:'Pedro respondeu “dos estranhos”. Então os filhos estão isentos. O motivo para pagar é o cuidado com os outros.'},
+        {t:'fish'}],
+ end:'Na boca do primeiro peixe há um estáter, moeda que equivale a quatro dracmas: o bastante para Jesus e para Pedro. “Pegue-o e entregue a eles, por mim e por você.”'},
+{place:'Betânia',x:1130,y:2130,title:'Quatro dias no túmulo',ref:'João 11:1–44',
+ intro:'Lázaro, seu amigo, morreu. Quando você chega a Betânia, já faz quatro dias que ele está no túmulo. Ouça quem o amava.',
+ npc:[['tome','Tomé',-105,95,'“Vamos nós também, para morrermos com ele.” Voltar à Judeia era perigoso: havia pouco tempo, queriam apedrejar você.','João 11:8,16'],
+      ['marta','Marta',-20,115,'“Se o Senhor estivesse aqui, meu irmão não teria morrido. Mas mesmo agora sei que Deus lhe dará tudo o que pedir.”','João 11:21–22'],
+      ['irma','Maria, irmã de Marta',75,75,'Ela se lança aos seus pés, chorando. Você se comove profundamente. Jesus chorou.','João 11:32–35']],
+ heart:[140,35,'Ir até o túmulo'],
+ steps:[{t:'q',q:'Marta diz: “Sei que ele ressuscitará no último dia.” O que você responde?',o:['Eu sou a ressurreição e a vida. Quem crê em mim, ainda que morra, viverá.','Nada mais pode ser feito por ele.','É preciso esperar mais quatro dias.'],why:'A esperança dela estava num dia distante. A resposta aponta para quem está diante dela.'},
+        {t:'order',q:'Diante do túmulo, em que ordem tudo acontece?',i:['“Tirem a pedra.”','“Pai, graças te dou porque me ouviste.”','“Lázaro, venha para fora!”','“Desatem-no e deixem-no ir.”']}],
+ end:'Lázaro sai, com mãos e pés ainda enfaixados. Muitos dos que tinham vindo consolar Maria veem o que aconteceu e creem.'},
+{place:'Jericó',x:1360,y:1840,title:'O homem que se escondeu no alto',ref:'Lucas 19:1–10',
+ intro:'Você atravessa Jericó. Alguém muito rico, e muito malvisto, quer ver você e não consegue. Onde ele está?',
+ npc:[['homem','Homem na multidão',-120,60,'“Zaqueu? É chefe dos publicanos, e rico. Ninguém aqui gosta dele.”','Lucas 19:2,7'],
+      ['vizinha','Moradora',110,75,'“Ele é baixinho, não via nada por causa da multidão. Saiu correndo na frente de todos.”','Lucas 19:3–4'],
+      ['menino','Menino',20,130,'“Eu vi! Ele subiu numa figueira brava, bem no caminho por onde o Senhor ia passar.”','A figueira está em Lucas 19:4']],
+ heart:[0,70,''],
+ steps:[{t:'trees'},
+        {t:'q',q:'Você olha para cima e o vê entre os galhos. O que você diz?',o:['Zaqueu, desça depressa! Hoje preciso ficar em sua casa.','Zaqueu, devolva tudo e depois conversamos.','Continue aí. Você não é digno.'],why:'O convite veio antes da mudança, e foi o convite que o mudou.'}],
+ end:'Zaqueu desce depressa e o recebe com alegria. “Dou metade dos meus bens aos pobres e, se roubei alguém, devolvo quatro vezes mais.” O Filho do Homem veio buscar e salvar o que estava perdido.'},
+{place:'Caminho de Emaús',x:420,y:2010,title:'O viajante desconhecido',ref:'Lucas 24:13–35',
+ intro:'Em Jerusalém, Jesus foi crucificado, morto e sepultado. No terceiro dia, ressuscitou. Agora dois discípulos caminham tristes para Emaús, e você se aproxima. Eles não o reconhecem.',
+ npc:[['cleopas','Cleopas',95,95,'“Você é o único em Jerusalém que não sabe o que aconteceu? Nós esperávamos que ele fosse o redentor de Israel.”','Lucas 24:18–21'],
+      ['amigo','Outro discípulo',145,60,'“Algumas mulheres foram ao túmulo de madrugada e não acharam o corpo. Disseram que anjos afirmam que ele vive.”','Lucas 24:22–23'],
+      ['homem','Dono da hospedaria',-85,45,'“Já é tarde, o dia está acabando. A mesa está posta: há pão para todos.”','Personagem imaginado; a hora está em Lucas 24:29']],
+ heart:[0,75,'Caminhar com eles'],
+ steps:[{t:'q',q:'Eles estão tristes e confusos. Como você os ajuda a entender?',o:['Explico as Escrituras, começando por Moisés e todos os Profetas.','Digo logo o meu nome e vou embora.','Mando que voltem e procurem melhor.'],why:'Depois, eles dirão que o coração ardia enquanto ele lhes falava pelo caminho.'},
+        {t:'q',q:'“Fique conosco”, eles pedem. Em que momento os olhos deles se abrem?',o:['Quando ele parte o pão à mesa.','Quando ele atravessa o portão.','Quando ele acende a lâmpada.'],why:'Eles o reconhecem num gesto feito à mesa.'}],
+ end:'Os olhos deles se abrem e o reconhecem, e ele desaparece da vista deles. “Não nos ardia o coração quando ele nos falava no caminho?” Na mesma hora, voltam a Jerusalém para contar: o Senhor ressuscitou!'}];
+
+const crowd=[['mulher','Mulher atrás de você, sem joias, trêmula, olhando para o chão',1],['samar','Mulher à sua frente, sem joias, mãos trêmulas de frio'],['vizinha','Mulher atrás de você, com pulseiras de ouro, trêmula'],['irma','Mulher atrás de você, sem joias, rindo com a irmã'],['homem','Homem atrás de você, roupa simples, trêmulo'],['marta','Mulher ao seu lado, sem joias, vendendo pão'],['servo','Rapaz atrás de você, empurrando para passar'],['maria','Mulher à sua frente, com um colar, acenando']];
+
+/* pergunta, certa, erradas, referência */
+const Q=[['Em que cidade Jesus nasceu?','Belém da Judeia','Nazaré','Jerusalém','Mateus 2:1'],
+['Quem batizou Jesus no rio Jordão?','João Batista','Pedro','Filipe','Mateus 3:13–17'],
+['Quantos dias Jesus jejuou no deserto?','Quarenta','Sete','Doze','Mateus 4:2'],
+['Qual foi o primeiro sinal de Jesus, segundo João?','Transformar água em vinho','Andar sobre as águas','Curar um cego','João 2:11'],
+['Quem foi falar com Jesus de noite?','Nicodemos','Zaqueu','Jairo','João 3:1–2'],
+['Na parábola, quem parou para ajudar o homem ferido?','Um samaritano','Um sacerdote','Um levita','Lucas 10:33'],
+['O que o pai fez quando o filho pródigo voltou?','Correu, abraçou-o e o beijou','Fechou a porta','Mandou-o trabalhar como servo','Lucas 15:20'],
+['Qual discípulo andou sobre as águas até Jesus?','Pedro','Tiago','Mateus','Mateus 14:29'],
+['Qual era o trabalho de Mateus quando foi chamado?','Cobrador de impostos','Pescador','Carpinteiro','Mateus 9:9'],
+['Segundo Jesus, qual é o grande mandamento?','Amar a Deus de todo o coração','Guardar o sábado','Jejuar duas vezes por semana','Mateus 22:37–38'],
+['O que Jesus fez com os discípulos durante a última ceia, em João 13?','Lavou os pés deles','Deu-lhes moedas','Repartiu túnicas novas','João 13:4–5'],
+['Por quantas moedas de prata Judas entregou Jesus?','Trinta','Doze','Cinquenta','Mateus 26:15'],
+['Quantas vezes Pedro negou Jesus antes de o galo cantar?','Três','Uma','Sete','Mateus 26:34,75'],
+['Quem cedeu o túmulo novo para Jesus?','José de Arimateia','Nicodemos','Simão de Cirene','Mateus 27:57–60'],
+['Quem viu primeiro Jesus ressuscitado, segundo João 20?','Maria Madalena','Tomé','João','João 20:14–18'],
+['Qual discípulo disse que só creria se visse as marcas dos cravos?','Tomé','André','Filipe','João 20:24–25'],
+['O que veio sobre os discípulos no dia de Pentecostes?','O Espírito Santo','Uma chuva de maná','Uma estrela','Atos 2:1–4'],
+['Quem ficou cego na estrada de Damasco e depois se tornou apóstolo?','Saulo, também chamado Paulo','Estêvão','Barnabé','Atos 9:3–9'],
+['Segundo Paulo, o que é o maior entre fé, esperança e amor?','O amor','A fé','A esperança','1 Coríntios 13:13'],
+['Qual é o menor versículo do relato de Lázaro?','“Jesus chorou”','“Tirem a pedra”','“Creio, Senhor”','João 11:35'],
+['Quantos leprosos curados voltaram para agradecer, dos dez?','Um','Cinco','Nenhum','Lucas 17:15–17'],
+['Em que ilha João estava ao receber a visão do Apocalipse?','Patmos','Creta','Chipre','Apocalipse 1:9']];
+
+/* ---------- estado ---------- */
+const KEY='passos-do-mestre-1',fresh=()=>({m:0,clues:[],step:0,err:0,bask:[],lamps:[],x:300,y:560,seen:-1,best:0,snd:true});
+let S=fresh(),play=false,open=false,go=null,goal=null,near=null,walk=0,face=1,moving=false,fishRun=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const cur=()=>M[S.m],step=()=>S.clues.length>2?cur().steps[S.step]:null;
+
+let ac;const beep=(...f)=>{if(!S.snd)return;try{ac??=new AudioContext();ac.resume();f.forEach((q,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.type='triangle';o.frequency.value=q;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.13,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.55)})}catch{}};
+const good=()=>beep(392,494,587),bad=()=>beep(220,196),win=()=>beep(392,494,587,784,988);
+
+/* ---------- desenho ---------- */
+const cv=$('map'),c=cv.getContext('2d');let vw=1,vh=1,z=1,cx=0,cy=0;
+const ell=(g,x,y,a,b,f)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,a,b,0,0,T);g.fill()};
+const poly=(g,f,d)=>{g.fillStyle=f;g.fill(new Path2D(d))};
+function man(g,x,y,l,o={}){ // pés em x,y
+ const k=(o.k||1)*(l.k||1),st=o.walk?Math.sin(o.walk):0;g.save();g.translate(x,y);
+ if(!o.flat)ell(g,5,0,16*k,5.5*k,'#3a1a2a44');g.scale(k*(o.f||1),k);g.translate(0,-Math.abs(st)*2);
+ ell(g,-5+st*3,-1,4,2.6,'#5a3424');ell(g,5-st*3,-1,4,2.6,'#5a3424');
+ poly(g,l.r,'M-8-34Q-13-16-13-3Q0 3 13-3Q13-16 8-34Z');poly(g,'#2b102622','M3-35L8-34Q13-16 13-3Q9-1 6 0Q8-18 3-35Z');
+ poly(g,l.m,'M-9-34Q0-39 9-33Q12-22 11-17Q-2-10-9 0L-13-2Q-13-18-9-34Z');poly(g,'#2b10262a','M4-36L9-33Q12-22 11-17L5-13Q8-24 4-36Z');
+ ell(g,10+st*2,-17,3,3,l.s);
+ if(l.v)poly(g,l.v,'M-10-42Q-10-54 0-54Q10-54 10-42Q10-33 9-30Q0-26-9-30Q-10-34-10-42Z');
+ else if(l.l)poly(g,l.h,'M-9-44Q-10-54 0-54Q10-54 9-44Q10-34 8-31L-8-31Q-10-36-9-44Z');
+ else ell(g,0,-45,9,9,l.h);
+ if(o.back&&!l.v){g.restore();return}
+ if(!o.back){ell(g,1,-42.5,6.8,7.8,l.s);
+ if(l.b)poly(g,l.h,'M-6-41Q-5-38 1-39Q6-38 8-42Q8-33 1-32Q-5-33-6-41Z');
+ if(!l.v)poly(g,l.h,'M-8-43Q-8-54 1-53Q9-53 9-44Q6-49 1-50Q-4-49-6-43Z');
+ ell(g,-1.4,-43,1.1,1.5,'#2b1026');ell(g,4.2,-43,1.1,1.5,'#2b1026');
+ g.strokeStyle='#2b1026';g.lineWidth=.8;g.beginPath();g.moveTo(-3,-45.8);g.lineTo(-.4,-46);g.moveTo(3,-46);g.lineTo(5.6,-45.6);g.stroke();
+ g.strokeStyle='#7a2f35';g.beginPath();g.arc(1.4,-38.6,1.9,.3,2.8);g.stroke()}
+ g.restore()}
+const face2=(el,l)=>{el.width=el.height=168;const g=el.getContext('2d');man(g,84,252,l,{k:4.1/(l.k||1),flat:1})};
+
+const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(77);
+const lake={x:1480,y:760,a:300,b:320},dead={x:1610,y:2420,a:190,b:270};
+const rx=y=>1500+46*Math.sin(y/95)+(y-1060)*.05;
+const inE=(e,x,y,p=0)=>((x-e.x)/(e.a+p))**2+((y-e.y)/(e.b+p))**2<1;
+const water=(x,y,p=0)=>inE(lake,x,y,p)||inE(dead,x,y,p)||y>1050&&y<2190&&Math.abs(x-rx(y))<24+p;
+const road=[[300,600,520,520],[520,520,800,560],[800,560,1090,480],[1090,480,1200,300],[1200,300,1480,250],[1480,250,1700,390],[800,560,740,860],[740,860,820,1300],[820,1300,1000,1620],[1000,1620,1330,1915],[820,1300,700,1700],[700,1700,860,2020],[860,2020,860,2230],[860,2230,1130,2215],[1130,2215,1330,1915],[860,2230,640,2160],[640,2160,420,2090]];
+const onRoad=(x,y,p)=>road.some(([a,b,d,e])=>{const l=(d-a)**2+(e-b)**2,t=Math.max(0,Math.min(1,((x-a)*(d-a)+(y-b)*(e-b))/l));return Math.hypot(x-a-t*(d-a),y-b-t*(e-b))<p});
+const roadP=new Path2D();for(const[a,b,d,e]of road){roadP.moveTo(a,b);roadP.lineTo(d,e)}
+const river=new Path2D();river.moveTo(rx(1040),1040);for(let y=1050;y<2210;y+=12)river.lineTo(rx(y),y);
+
+/* objetos: k tipo, s tamanho, col raio de colisão */
+const O=[],solid=[];
+const add=(k,x,y,s=1,e={})=>{O.push({k,x,y,s,...e})};
+const house=(x,y,w=92,h=62,e={})=>{add('house',x,y,1,{w,h,...e});solid.push([x-w/2-9,y-34,x+w/2+9,y+5])};
+// Caná
+house(520,410,150,84,{big:1});house(340,380);house(690,340,84,56);house(620,250);house(400,250,80,54);
+for(let i=0;i<6;i++)add('jar',470+i*22,455+(i%2)*9);add('table',650,505);
+// Sicar
+add('well',820,1230,1);solid.push([792,1208,848,1236]);house(1010,1130);house(1090,1230,80,54);house(970,1010,84,58);house(640,1140,80,54);
+// Cafarnaum
+house(1090,330,120,72,{big:1});house(930,350);house(960,230,84,58);house(1110,200,80,56);house(870,470,80,54);
+add('boat',1240,560,1);add('boat',1340,1000,.9);add('boat',1590,690,1.1,{sail:1});
+// Betsaida
+house(1930,250,84,56);house(2030,330,80,54);house(1950,420,76,52);
+for(const[a,b,l]of[[1580,250,'servo'],[1620,215,'vizinha'],[1665,235,'amigo'],[1720,205,'marta'],[1770,240,'joao'],[1820,215,'homem'],[1845,300,'irma'],[1540,305,'pescador'],[1870,365,'samar'],[1800,440,'servo'],[1560,390,'marta']])add('sit',a,b,1,{l});
+// Jericó
+house(1270,1770);house(1180,1840,80,54);house(1260,1650,84,56);house(1390,1720,96,64);
+for(const[a,b]of[[1420,1880],[1140,1960],[1330,1590],[1210,2010],[1440,1990]])add('palm',a,b,1.1);
+const sy=[[1090,1960,'Só pássaros. Esta árvore fica atrás das casas, longe do caminho.'],[1410,1810,'Ninguém aqui. Esta árvore está no meio da multidão, não adiante dela.'],[1255,2075,'',1],[1055,1850,'Só folhas balançando ao vento. O caminho não passa por aqui.']];
+for(const[a,b]of sy){add('syc',a,b);solid.push([a-9,b-8,a+9,b+2])}
+// Jerusalém, Betânia, Emaús
+add('temple',860,1975);solid.push([735,1880,985,1985]);house(690,1940,84,60);house(1010,2060,70,50);house(740,2090,84,56);
+add('cross',905,1755,.9);
+add('tomb',1290,2150);solid.push([1235,2095,1345,2150]);house(1130,2110,100,66);house(1040,2300,84,56);house(1180,2330,80,54);
+house(420,1990,130,78,{big:1});house(270,2050,84,56);house(320,1910,80,54);add('table',330,2120);
+const busy=(x,y,p)=>solid.some(([a,b,d,e])=>x>a-p&&x<d+p&&y>b-p&&y<e+p)||M.some(m=>Math.abs(x-m.x)<200&&y>m.y-60&&y<m.y+175);
+for(let i=0;i<900;i++){const x=20+rnd()*(W-40),y=40+rnd()*(H-60);if(water(x,y,26)||onRoad(x,y,46)||busy(x,y,55))continue;const r=rnd(),s=.8+rnd()*.5;
+ if(i<330){const k=y<1500?(r<.5?'olive':r<.75?'cyp':'rock'):(r<.35?'palm':r<.6?'olive':'rock');if(O.some(o=>Math.hypot(o.x-x,o.y-y)<58))continue;add(k,x,y,s);if(k!='rock')solid.push([x-6,y-6,x+6,y+2])}
+ else add(y<1450?(r<.6?'grass':'flor'):(r<.55?'dry':'peb'),x,y,s,{c:['#c4304f','#fff3e0','#7b4fa0'][i%3]})}
+for(const[a,b]of[[640,740],[690,770],[615,790],[900,860],[940,885],[560,1420],[600,1445],[545,1465]])add('sheep',a,b,1);
+O.sort((a,b)=>a.y-b.y);
+
+const D={
+house(g,o,t){const w=o.w/2,h=o.h;poly(g,'#3a1a2a33',`M${w} 0l34 -8V${-h+12}L${w} ${-h}z`);g.fillStyle=o.big?'#f4dcb0':'#ecc998';g.fillRect(-w,-h*.72,w*2,h*.72);g.fillStyle='#8a553033';g.fillRect(w*.45,-h*.72,w*.55,h*.72);
+ g.fillStyle='#fbeccb';g.fillRect(-w-4,-h*1.35,w*2+8,h*.63);g.fillStyle='#e3bd87';g.fillRect(-w+3,-h*1.25,w*2-6,h*.46);g.fillStyle='#d2a56d';g.fillRect(-w+3,-h*1.25,w*2-6,5);
+ g.fillStyle='#5c2f2a';g.beginPath();g.moveTo(-9,0);g.lineTo(-9,-22);g.arc(0,-22,9,Math.PI,0);g.lineTo(9,0);g.fill();
+ g.fillStyle='#6b3a30';g.fillRect(-w+12,-h*.5,11,12);g.fillRect(w-23,-h*.5,11,12);
+ if(o.big){g.fillStyle='#a02345';g.fillRect(-26,-h*.72,52,7);g.fillStyle='#fff3dc';for(let i=-26;i<26;i+=13)g.fillRect(i,-h*.72,6,7)}},
+jar(g){ell(g,4,0,10,4,'#3a1a2a44');poly(g,'#cbb79c','M-6-24H6L5-20Q12-12 6 0H-6Q-12-12-5-20Z');poly(g,'#9c876c','M2-22L5-20Q12-12 6 0H1Q7-10 2-22Z');ell(g,0,-24,6,2.2,'#5c4a3c')},
+table(g){ell(g,4,0,38,8,'#3a1a2a33');g.fillStyle='#8a4f33';g.fillRect(-32,-14,5,14);g.fillRect(27,-14,5,14);g.fillStyle='#fff3dc';g.fillRect(-38,-26,76,14);g.fillStyle='#a02345';g.fillRect(-38,-14,76,3);ell(g,-18,-21,8,4,'#c98a4b');ell(g,2,-22,6,3.4,'#c98a4b');ell(g,20,-22,4,3,'#6d2560')},
+well(g){ell(g,6,2,34,12,'#3a1a2a44');g.fillStyle='#b9a58c';g.fillRect(-28,-20,56,20);ell(g,0,0,28,9,'#b9a58c');g.fillStyle='#8d7961';for(let i=-22;i<26;i+=14)g.fillRect(i,-13,2,13);ell(g,0,-20,28,10,'#ddcbae');ell(g,0,-20,19,6.5,'#1f5a78');g.fillStyle='#6b3a26';g.fillRect(-26,-58,4,38);g.fillRect(22,-58,4,38);g.fillRect(-30,-61,60,5);g.fillRect(-1,-56,2,28);poly(g,'#8a4f33','M-6-30H6L4-20H-4Z')},
+olive(g){ell(g,8,0,26,8,'#3a1a2a33');poly(g,'#6b4a35','M-5 0Q-2-14-9-28H-2L1-20L6-29H11Q3-14 6 0Z');ell(g,0,-38,26,19,'#5c7a45');ell(g,-5,-44,20,14,'#7f9c58');ell(g,-10,-49,10,6,'#a3b972')},
+syc(g,o,t){ell(g,12,0,46,13,'#3a1a2a38');poly(g,'#7a5138','M-11 0Q-6-26-24-48L-15-50L-1-34L10-54L19-50Q5-26 11 0Z');ell(g,-26,-64,30,22,'#3f7046');ell(g,26,-62,30,22,'#386440');ell(g,0,-80,36,26,'#4f8751');ell(g,-10,-88,22,14,'#74a862');for(let i=0;i<7;i++)ell(g,-38+i*13,-56-(i*17%30),3,3,'#d0883c')},
+cyp(g){ell(g,6,0,12,5,'#3a1a2a33');poly(g,'#3d6243','M0-76Q15-34 9-3Q0 2-9-3Q-15-34 0-76Z');poly(g,'#5b8353','M0-76Q-1-34-4-1L-9-3Q-15-34 0-76Z')},
+palm(g){ell(g,10,0,26,7,'#3a1a2a33');poly(g,'#96673e','M-5 0Q-7-34 3-66L9-65Q2-34 6 0Z');for(const a of[-2.9,-2.3,-1.6,-.9,-.3,.2,2.95]){g.save();g.translate(6,-66);g.rotate(a);poly(g,a<-1.6||a>2?'#6f9a4c':'#4d7a3f','M0-2Q22-14 42 6Q20 0 0 4Z');g.restore()}ell(g,3,-61,4,5,'#a0522d');ell(g,10,-60,4,5,'#a0522d')},
+rock(g){ell(g,5,0,18,5,'#3a1a2a33');poly(g,'#c4a888','M-16 1L-12-12L-1-18L11-12L16 1Z');poly(g,'#9b8069','M1-18L11-12L16 1H4Z')},
+grass(g){g.strokeStyle='#6f8b3c';g.lineWidth=2;g.beginPath();for(const i of[-5,0,5]){g.moveTo(i*.5,0);g.quadraticCurveTo(i*.6,-6,i,-10)}g.stroke()},
+dry(g){g.strokeStyle='#a8814a';g.lineWidth=2;g.beginPath();for(const i of[-6,-1,5]){g.moveTo(i*.5,0);g.lineTo(i,-9)}g.stroke()},
+flor(g,o){g.strokeStyle='#6f8b3c';g.lineWidth=1.6;g.beginPath();g.moveTo(-4,0);g.lineTo(-5,-7);g.moveTo(4,1);g.lineTo(5,-5);g.stroke();ell(g,-5,-9,3.4,3,o.c);ell(g,5,-7,3.4,3,o.c)},
+peb(g){ell(g,-4,0,5,3,'#c9a16b');ell(g,6,3,3.4,2.2,'#b98f5c')},
+sheep(g,o,t){ell(g,3,0,15,4,'#3a1a2a33');g.fillStyle='#4a322c';g.fillRect(-8,-7,3,7);g.fillRect(5,-7,3,7);ell(g,0,-13,14,9,'#fff6e6');ell(g,4,-10,9,6,'#e9d6bf');const d=rm?0:Math.max(0,Math.sin(t+o.x))*4;ell(g,-14,-15+d,5,5.5,'#4a322c')},
+boat(g,o,t){g.translate(0,rm?0:Math.sin(t*1.4+o.x)*2);ell(g,0,4,48,9,'#0d4e6e66');if(o.sail){poly(g,'#fff3dc','M2-78Q38-46 32-16H2Z');poly(g,'#e6c8a2','M2-78Q16-46 10-16H2Z')}g.fillStyle='#5a2a22';if(o.sail)g.fillRect(-1,-82,4,72);poly(g,'#8e4d33','M-46-16Q0-4 46-16Q38 5 22 6H-22Q-38 5-46-16Z');poly(g,'#5e2f26','M-42-7Q0 4 42-7Q34 5 22 6H-22Q-36 5-42-7Z');poly(g,'#c78252','M-46-16Q0-4 46-16L44-12Q0 0-44-12Z')},
+temple(g){poly(g,'#3a1a2a33','M125 6l52-14V-80L125-108z');g.fillStyle='#e8cda0';g.fillRect(-125,-52,250,58);g.fillStyle='#cda878';g.fillRect(-125,-8,250,14);g.fillStyle='#fdf1d8';g.fillRect(-129,-108,258,56);g.fillStyle='#e6cb9c';g.fillRect(-118,-98,236,44);g.fillStyle='#fffaf0';g.fillRect(-46,-164,92,118);g.fillStyle='#e2cfae';g.fillRect(22,-164,24,118);g.fillStyle='#f0bf4c';g.fillRect(-52,-172,104,10);g.fillStyle='#d9a136';g.fillRect(-15,-118,30,72);g.fillStyle='#d8bf96';for(const i of[-40,-26,18,32])g.fillRect(i,-150,8,104);g.fillStyle='#5c2f2a';g.beginPath();g.moveTo(-16,6);g.lineTo(-16,-22);g.arc(0,-22,16,Math.PI,0);g.lineTo(16,6);g.fill();g.fillStyle='#fdf1d8';for(let i=-125;i<120;i+=20)g.fillRect(i,-60,11,9)},
+cross(g){ell(g,10,2,92,22,'#c2945a');ell(g,0,-8,72,20,'#d9ae72');g.fillStyle='#6b3a26';for(const[a,b,s]of[[-36,-6,.75],[34,-6,.75],[0,-10,1]]){g.fillRect(a-3*s,b-62*s,6*s,62*s);g.fillRect(a-19*s,b-48*s,38*s,6*s)}},
+tomb(g){ell(g,10,2,70,14,'#3a1a2a33');poly(g,'#cdb190','M-62 2Q-58-62 0-72Q60-62 64 2Z');poly(g,'#a58a6d','M0-72Q60-62 64 2H30Q38-48 0-72Z');poly(g,'#3a1f2a','M-22 1V-24Q-20-42 0-42Q20-42 22-24V1Z');const op=S.lamps.length>5;ell(g,op?46:0,-19,22,22,'#8d7961');ell(g,op?43:-3,-22,18,18,'#b9a58c')},
+sit(g,o){if(S.m<3||S.m>3)return;g.save();g.beginPath();g.rect(-20,-60,40,54);g.clip();man(g,0,14,L[o.l],{k:.95,f:o.x%2?1:-1});g.restore();ell(g,0,-4,15,7,L[o.l].r)}};
+
+const basket=(g,x,y)=>{g.save();g.translate(x,y);ell(g,3,0,13,4,'#3a1a2a44');ell(g,-4,-13,6,5,'#d99a4e');ell(g,4,-14,6,5,'#e8b566');poly(g,'#a8672f','M-12-12Q0-8 12-12L9 0H-9Z');g.strokeStyle='#7c4520';g.lineWidth=1.5;g.stroke(new Path2D('M-11-7Q0-4 11-7M-6-10L-5 0M6-10L5 0M0-9V0'));g.restore()};
+const baskets=[[-190,20],[-150,-60],[-80,-85],[10,-95],[95,-80],[165,-30],[195,50],[120,150],[30,165],[-60,150],[-150,130],[-40,-20]].map(([a,b])=>[1700+a,300+b]);
+
+const npcs=()=>{const r=[];M.forEach((m,i)=>{if(i==4&&S.m<4||i==2&&S.m>=4)return;m.npc.forEach((n,j)=>r.push({i,j,l:L[n[0]],x:m.x+n[2],y:m.y+n[3],n}))});return r};
+let N=npcs();
+function targets(){const m=cur();if(!m)return[];const s=step();
+ if(!s)return N.filter(n=>n.i==S.m&&!S.clues.includes(n.j));
+ if(s.t=='trees')return sy.map((a,i)=>({x:a[0],y:a[1],tree:i,label:'Olhar esta figueira'}));
+ if(s.t=='collect')return baskets.map((b,i)=>({x:b[0],y:b[1],b:i})).filter(b=>!S.bask.includes(b.b));
+ return[{x:m.x+m.heart[0],y:m.y+m.heart[1],heart:1,label:m.heart[2]}]}
+
+/* analógico: nasce onde o dedo toca e volta ao canto ao soltar */
+const joy=$('joy'),knob=joy.firstElementChild,R=52,stick={id:null,x:0,y:0,bx:0,by:0,hit:null};
+function rest(){stick.id=null;stick.x=stick.y=0;stick.hit=null;joy.className='';joy.style.transform=`translate(86px,${vh-90}px)`;knob.style.transform=''}
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);vw=r.width;vh=r.height;cv.width=vw*d;cv.height=vh*d;cv.d=d;rest();z=Math.max(1,Math.min(1.7,Math.min(vw,vh)/470))}
+const ro=new ResizeObserver(size);ro.observe(cv);
+
+function draw(t){
+ const d=cv.d||1,w=vw/z,h=vh/z;cx=Math.max(0,Math.min(W-w,S.x-w/2));cy=Math.max(-46,Math.min(H-h,S.y-20-h/2));if(w>W)cx=(W-w)/2;
+ c.setTransform(d*z,0,0,d*z,-cx*d*z,-cy*d*z);
+ const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#b9c667');g.addColorStop(.42,'#d3c366');g.addColorStop(.62,'#e6bd6c');g.addColorStop(1,'#eec98b');c.fillStyle=g;c.fillRect(cx,cy,w,h);
+ for(const[a,b,e,f,q]of[[300,700,330,120,'#a6b85a66'],[900,760,260,110,'#c8d07a66'],[1900,700,260,300,'#c8d07a66'],[380,1350,340,170,'#c9b95a66'],[1150,1450,260,120,'#f0cf8566'],[500,1750,300,110,'#f3d59666'],[1950,1700,260,420,'#f5d9a066'],[700,2430,480,120,'#f6dca866']])ell(c,a,b,e,f,q);
+ c.lineCap=c.lineJoin='round';c.strokeStyle='#c9964f55';c.lineWidth=42;c.stroke(roadP);c.strokeStyle='#f6dfae';c.lineWidth=34;c.stroke(roadP);
+ for(const m of M)ell(c,m.x,m.y+60,150,70,'#f6dfae');ell(c,860,2030,190,60,'#f6dfae');
+ c.strokeStyle='#efd9a0';c.lineWidth=66;c.stroke(river);ell(c,lake.x,lake.y,lake.a+22,lake.b+20,'#f4deaa');ell(c,dead.x,dead.y,dead.a+20,dead.b+18,'#fff2d8');
+ c.strokeStyle='#3b9bb0';c.lineWidth=44;c.stroke(river);ell(c,lake.x,lake.y,lake.a,lake.b,'#4fb0bd');ell(c,lake.x,lake.y+6,lake.a-22,lake.b-24,'#2d8aa8');ell(c,lake.x+6,lake.y+16,lake.a-74,lake.b-80,'#1f7299');
+ ell(c,dead.x,dead.y,dead.a,dead.b,'#6fb4b4');ell(c,dead.x,dead.y+8,dead.a-26,dead.b-30,'#4c98a3');
+ c.strokeStyle='#ffffff88';c.lineWidth=2.5;c.beginPath();for(let i=0;i<30;i++){const a=i*2.4,r=.18+.68*((i*37%30)/30),x=lake.x+Math.cos(a)*lake.a*r,y=lake.y+Math.sin(a)*lake.b*r,s=rm?0:Math.sin(t+i)*6;c.moveTo(x-11+s,y);c.quadraticCurveTo(x+s,y-6,x+11+s,y)}c.stroke();
+ const vis=(x,y)=>x>cx-140&&x<cx+w+140&&y>cy-30&&y<cy+h+190,tg=targets(),L2=[];
+ for(const o of O)if(vis(o.x,o.y))L2.push([o.y,()=>{c.save();c.translate(o.x,o.y);c.scale(o.s,o.s);D[o.k](c,o,t);c.restore()}]);
+ for(const n of N)if(vis(n.x,n.y))L2.push([n.y,()=>man(c,n.x,n.y,n.l,{f:S.x<n.x?-1:1})]);
+ const s=step();if(s?.t=='collect')for(const b of tg)L2.push([b.y,()=>basket(c,b.x,b.y)]);
+ if(S.m==6&&s?.t=='q')L2.push([sy[2][1]+1,()=>{man(c,sy[2][0]+4,sy[2][1]-48,L.zaq,{flat:1});ell(c,sy[2][0]-18,sy[2][1]-52,18,9,'#4f8751');ell(c,sy[2][0]+22,sy[2][1]-50,18,9,'#3f7046')}]);
+ if(play)L2.push([S.y,()=>{ell(c,S.x,S.y-1,24,9,'#fffbe099');man(c,S.x,S.y,L.jesus,{f:face,walk:moving?walk:0,k:1.1})}]);
+ if(tg[0]?.heart){const p=rm?0:Math.sin(t*3)*4;c.strokeStyle='#0b7d78';c.lineWidth=4;c.beginPath();c.ellipse(tg[0].x,tg[0].y,28+p,11+p*.4,0,0,T);c.stroke();ell(c,tg[0].x,tg[0].y,20,8,'#ffffffaa')}
+ if(goal&&go&&!open){c.strokeStyle='#fff';c.lineWidth=2.5;c.beginPath();c.ellipse(goal.x,goal.y,9,4,0,0,T);c.stroke()}
+ c.textAlign='center';c.font='21px Marcellus,Georgia,serif';c.lineWidth=5;
+ for(const[n,x,y]of[['Caná',520,555+20],['Cafarnaum',980,500],['Betsaida',1960,470],['Sicar',820,1365],['Jericó',1230,1885],['Jerusalém',860,2035],['Betânia',1130,2280],['Emaús',420,2150],['Mar da Galileia',1480,850],['Rio Jordão',1610,1560],['Mar Morto',1610,2360]]){c.strokeStyle=/Mar|Rio/.test(n)?'#1f5a7899':'#fff3dccc';c.fillStyle=/Mar|Rio/.test(n)?'#fff':'#4a1440';c.strokeText(n,x,y);c.fillText(n,x,y)}
+ L2.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());
+ if(!play)return;
+ for(const e of tg)if(!e.b&&e.b!==0&&vis(e.x,e.y)){const y=e.y-(e.heart?22:e.tree>=0?112:66*(e.l?.k||1))+(rm?0:Math.sin(t*4)*3);poly2(e.x,y)}
+ // seta para o objetivo
+ let n=null,bd=1e9;for(const e of tg){const q=Math.hypot(e.x-S.x,e.y-S.y);if(q<bd)bd=q,n=e}
+ if(n&&bd>150&&!open){const a=Math.atan2(n.y-S.y,n.x-S.x);c.save();c.translate(S.x+Math.cos(a)*62,S.y-24+Math.sin(a)*62);c.rotate(a);poly(c,'#fff','M18 0L-11-14L-5 0L-11 14Z');poly(c,'#0b7d78','M13 0L-7-9L-2 0L-7 9Z');c.restore()}}
+function poly2(x,y){c.save();c.translate(x,y);poly(c,'#fff','M0 7L-8-4Q-15-24 0-25Q15-24 8-4Z');poly(c,'#0b7d78','M0 3L-6-5Q-11-21 0-22Q11-21 6-5Z');ell(c,0,-13,3.6,3.6,'#fff');c.restore()}
+
+/* ---------- movimento ---------- */
+const keys=new Set,K={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
+const block=(x,y)=>x<24||x>W-24||y<60||y>H-16||water(x,y,8)||solid.some(([a,b,d,e])=>x>a&&x<d&&y>b&&y<e);
+let stuck=0,side=1,bestD=1e9,way=[],wayTo=null;
+/* rota por toque: busca em largura numa grade de 20 px, depois corta os cantos */
+const C=20,GW=W/C,GH=H/C,free=new Uint8Array(GW*GH);for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)free[j*GW+i]=!block(i*C+10,j*C+10);
+const clear=(a,b)=>{const n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/6);for(let i=1;i<=n;i++)if(block(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n))return false;return true};
+const cell=p=>{const i=Math.max(0,Math.min(GW-1,p.x/C|0)),j=Math.max(0,Math.min(GH-1,p.y/C|0));let b=-1,bd=1e9;for(let r=0;r<14&&b<0;r++)for(let y=j-r;y<=j+r;y++)for(let x=i-r;x<=i+r;x++)if(x>=0&&y>=0&&x<GW&&y<GH&&free[y*GW+x]){const q=Math.hypot(x*C+10-p.x,y*C+10-p.y);if(q<bd)bd=q,b=y*GW+x}return b};
+function route(to){const me={x:S.x,y:S.y};if(clear(me,to))return[to];const a=cell(me),b=cell(to),from=new Int32Array(GW*GH).fill(-1),q=[b];if(a<0||b<0)return[to];from[b]=b;
+ for(let h=0;h<q.length&&from[a]<0;h++){const u=q[h],x=u%GW;for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const v=u+i+j*GW;if(x+i<0||x+i>=GW||v<0||v>=from.length||from[v]>=0||!free[v]||(i&&j&&(!free[u+i]||!free[u+j*GW])))continue;from[v]=u;q.push(v)}}
+ if(from[a]<0)return[to];const pt=u=>({x:u%GW*C+10,y:(u/GW|0)*C+10}),P=[pt(a)];for(let u=a;u!=b;)P.push(pt(u=from[u]));if(!block(to.x,to.y))P.push(to);
+ const out=[P[0]];for(let i=0;i<P.length-1;){let k=P.length-1;while(k>i+1&&!clear(P[i],P[k]))k--;out.push(P[k]);i=k}if(out.length>1&&clear(me,out[1]))out.shift();return out}
+function tick(dt){
+ let dx=0,dy=0;for(const k of keys){dx+=K[k][0];dy+=K[k][1]}
+ let pw=1;if(!dx&&!dy&&(stick.x||stick.y)){dx=stick.x;dy=stick.y;pw=Math.min(1,Math.hypot(dx,dy))}
+ if(dx||dy)goal=go=null;else if(goal){if(wayTo!=goal){wayTo=goal;way=route(goal);bestD=1e9}while(way.length>1&&Math.hypot(way[0].x-S.x,way[0].y-S.y)<5){way.shift();bestD=1e9}dx=way[0].x-S.x;dy=way[0].y-S.y;if(way.length<2&&Math.hypot(dx,dy)<(go?46:6)){dx=dy=0;goal=null;if(go){const g=go;go=null;use(g);return}}}
+ const l=Math.hypot(dx,dy);moving=l>0;
+ if(l){const v=Math.min(235*pw*dt,goal?l:1e9),ux=dx/l,uy=dy/l;walk+=dt*(5+6*pw);if(Math.abs(ux)>.2)face=dx<0?-1:1;
+  for(const a of goal?[0,.5,-.5,1,-1,1.5,-1.5]:[0,.4,-.4,.8,-.8,1.2,-1.2]){const q=side*a,nx=S.x+(ux*Math.cos(q)-uy*Math.sin(q))*v,ny=S.y+(ux*Math.sin(q)+uy*Math.cos(q))*v;if(!block(nx,ny)){S.x=nx;S.y=ny;break}}
+  if(goal){const now=l;if(now<bestD-1){bestD=now;stuck=0}else if((stuck+=dt)>.5){goal=go=null;moving=false}}
+ }
+ const s=step();if(s?.t=='collect')for(const b of targets())if(Math.hypot(b.x-S.x,b.y-S.y)<34){S.bask.push(b.b);beep(500+S.bask.length*35);hud();save();if(S.bask.length>11){next();return}}
+ near=null;let bd=74;if(s?.t!='collect')for(const e of[...targets(),...N]){const q=Math.hypot(e.x-S.x,e.y-S.y);if(q<bd)bd=q,near=e}
+ const tx=near?(near.label||'Falar com '+near.n[1]):'';if($('act').textContent!=tx)$('act').textContent=tx;$('act').hidden=!near}
+
+let last=0,tm=0;function frame(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;tm+=dt;if(play&&!open)tick(dt);if($('cover').hidden)draw(tm);requestAnimationFrame(frame)}
+
+const setGoal=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/z+cx,y=(e.clientY-r.top)/z+cy;return{x,y}};
+const person=p=>[...targets(),...N].find(n=>n.b===undefined&&Math.abs(n.x-p.x)<(n.tree>=0?42:28)&&p.y<n.y+14&&p.y>n.y-(n.tree>=0?135:n.heart?50:94))||null;
+cv.addEventListener('pointerdown',e=>{if(!play||open||stick.id!==null||e.button>0)return;e.preventDefault();goal=go=null;try{cv.setPointerCapture(e.pointerId)}catch{}
+ const q=cv.getBoundingClientRect(),x=e.clientX-q.left,y=e.clientY-q.top,home=Math.hypot(x-86,y-vh+90)<72;
+ stick.id=e.pointerId;stick.hit=home?null:person(setGoal(e));stick.bx=home?86:x;stick.by=home?vh-90:y;stick.sx=x;stick.sy=y;
+ if(!stick.hit){joy.className='on';joy.style.transform=`translate(${stick.bx}px,${stick.by}px)`}if(home)push(x,y)});
+function push(x,y){let dx=x-stick.bx,dy=y-stick.by,l=Math.hypot(dx,dy);if(l>R){dx*=R/l;dy*=R/l;l=R}knob.style.transform=`translate(${dx}px,${dy}px)`;
+ if(l<9)stick.x=stick.y=0;else{const f=(.35+.65*(l-9)/(R-9))/l;stick.x=dx*f;stick.y=dy*f}}
+cv.addEventListener('pointermove',e=>{if(e.pointerId!==stick.id||open)return;const q=cv.getBoundingClientRect(),x=e.clientX-q.left,y=e.clientY-q.top;
+ if(stick.hit){if(Math.hypot(x-stick.sx,y-stick.sy)<12)return;stick.hit=null;joy.className='on';joy.style.transform=`translate(${stick.bx}px,${stick.by}px)`}push(x,y)});
+cv.addEventListener('pointerup',e=>{if(e.pointerId!==stick.id)return;const h=stick.hit;rest();if(h&&play&&!open){go=h;goal={x:h.x,y:h.y+(h.heart?0:16)};bestD=1e9;stuck=0}});
+for(const v of['pointercancel','lostpointercapture'])cv.addEventListener(v,e=>e.pointerId===stick.id&&rest());
+cv.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('visibilitychange',()=>{keys.clear();rest();goal=go=null});
+addEventListener('keydown',e=>{const k=e.key.length<2?e.key.toLowerCase():e.key;
+ if(open){if(k=='Escape'&&$('box').querySelector('[data-x]'))$('box').querySelector('[data-x]').click();
+  if(k=='Tab'){const f=[...$('box').querySelectorAll('button:not(:disabled)')];if(f.length){const a=e.shiftKey?f[0]:f.at(-1);if(document.activeElement==a||!$('box').contains(document.activeElement)){e.preventDefault();(e.shiftKey?f.at(-1):f[0]).focus()}}}return}
+ if(!play)return;if(K[k]){keys.add(k);e.preventDefault()}
+ else if((k=='e'||((k==' '||k=='Enter')&&document.activeElement.tagName!='BUTTON'))&&near&&!e.repeat){e.preventDefault();use(near)}});
+addEventListener('keyup',e=>keys.delete(e.key.length<2?e.key.toLowerCase():e.key));addEventListener('blur',()=>{keys.clear();rest();goal=go=null});
+$('act').onclick=()=>near&&use(near);
+
+/* ---------- painéis ---------- */
+let tipT;const tip=x=>{$('tip').textContent=x;$('tip').hidden=false;clearTimeout(tipT);tipT=setTimeout(()=>$('tip').hidden=true,4200)};
+function show(html,look){open=true;keys.clear();goal=go=null;rest();fishRun=0;$('act').hidden=true;$('tip').hidden=true;$('veil').hidden=false;const b=$('box');b.innerHTML=html;b.scrollTop=0;const pc=b.querySelector('.who canvas');if(pc)face2(pc,look||L.jesus);setTimeout(()=>b.focus({preventScroll:true}),0);return b}
+const shut=()=>{open=false;fishRun=0;$('veil').hidden=true;hud()};
+const head=(t,r='')=>`<div class="who"><canvas aria-hidden="true"></canvas><div><h2>${t}</h2>${r?`<p class="ref">${r}</p>`:''}</div></div>`;
+const lamp=on=>`<svg viewBox="0 0 34 26" aria-hidden="true"><path fill="${on?'#f59a23':'none'}" d="M28 1q6 7 0 11-6-4 0-11z"/><path fill="${on?'#a5532c':'#dccbd8'}" d="M2 14q2-4 6-2 6-3 13 0l9 0q-1 8-9 11H10Q4 22 2 14z"/></svg>`;
+const lamps=n=>`<span class="lamps" role="img" aria-label="${n} de 3 lâmpadas">${[1,2,3].map(i=>lamp(i<=n)).join('')}</span>`;
+function hud(){const m=cur(),s=step();let g;
+ if(!m)g='Todos os mistérios resolvidos. Fale com quem quiser ou faça o quiz pelo Diário.';
+ else if(!s)g=`Ouça as pessoas: ${S.clues.length} de 3 pistas`;
+ else if(s.t=='collect')g=`Recolha os cestos: ${S.bask.length} de 12`;
+ else if(s.t=='trees')g='Procure Zaqueu nas figueiras à beira do caminho';
+ else g=m.heart[2];
+ const h=`<b>${m?m.title:'Caminhada completa'}</b><span>${m?m.place+'. ':''}${g}</span>`;if($('goal').innerHTML!=h)$('goal').innerHTML=h}
+function intro(){const m=cur();if(!m)return ending();show(head(m.title,m.place)+`<p>${m.intro}</p>${S.m==0&&!S.clues.length?'<p class="say">Arraste o analógico para andar e solte para parar. No teclado, use as setas ou WASD. Perto de uma pessoa, toque no botão verde ou aperte E para conversar. A seta verde aponta o caminho.</p>':''}<div class="row"><button data-x>Investigar</button></div>`).querySelector('[data-x]').onclick=()=>{S.seen=S.m;save();shut()}}
+function use(e){
+ if(e.heart)return doStep();
+ if(e.tree>=0){if(sy[e.tree][3]){good();S.step++;save();return show(head('Zaqueu!','Lucas 19:4–5')+'<p>Entre as folhas largas da figueira brava, à frente da multidão e à beira do caminho, um homem bem vestido se segura num galho e prende a respiração.</p><div class="row"><button data-x>Olhar para ele</button></div>',L.zaq).querySelector('[data-x]').onclick=doStep}
+  bad();return void show(head('Ninguém nesta figueira')+`<p>${sy[e.tree][2]}</p><div class="row"><button data-x>Continuar procurando</button></div>`,L.menino).querySelector('[data-x]').addEventListener('click',shut)}
+ const n=e.n,here=e.i==S.m,isNew=here&&!S.clues.includes(e.j);
+ if(e.i>S.m)return void show(head(n[1])+`<p>A paz seja com você, Mestre. ${cur().place.startsWith('Caminho')?'O caminho de Emaús':cur().place} espera por você primeiro.</p><div class="row"><button data-x>Seguir</button></div>`,e.l).querySelector('[data-x]').addEventListener('click',shut);
+ if(isNew){S.clues.push(e.j);save();beep(523,659)}
+ show(head(n[1],n[5])+`<p>${n[4]}</p>${isNew?`<p class="say"><b>Pista guardada.</b> ${S.clues.length<3?`Falta${S.clues.length<2?'m 2':' 1'}.`:'Você já tem as três.'}</p>`:''}<div class="row"><button data-x>Continuar</button></div>`,e.l).querySelector('[data-x]').onclick=()=>{shut();if(isNew&&S.clues.length>2)tip(step().t=='trees'?'Agora procure nas figueiras':'Pistas completas. Vá até o círculo verde')}}
+const notes=()=>`<details><summary>Rever as pistas</summary>${cur().npc.map(n=>`<p><b>${n[1]}:</b> ${n[4]}</p>`).join('')}</details>`;
+function miss(){S.err++;save();bad()}
+function next(){S.step++;save();if(S.step>=cur().steps.length)finish();else doStep()}
+function ask(b,ops,why,done,wrong){const el=b.querySelector('.opts');mix(ops.map((t,i)=>[t,i])).forEach(([t,i])=>{const x=document.createElement('button');x.textContent=t;x.onclick=()=>{if(i){x.className='no';x.disabled=true;wrong(el,x)}else{x.className='ok';el.querySelectorAll('button').forEach(q=>q.disabled=true);good();done()}};el.append(x)})}
+function doStep(){const s=step(),m=cur();if(!s)return shut();
+ if(s.t=='collect'||s.t=='trees'){shut();if(s.t=='collect')tip('Todos comeram. Ande e recolha os doze cestos');return}
+ if(s.t=='q'){const b=show(head(m.title,m.place)+`<p>${s.q}</p><div class="opts"></div><p class="say" hidden aria-live="polite"></p>${notes()}<div class="row" hidden><button data-n>Continuar</button></div>`);
+  const say=b.querySelector('.say'),r=b.querySelector('.row');b.querySelector('[data-n]').onclick=next;
+  ask(b,s.o,s.why,()=>{say.hidden=true;b.querySelector('details').remove();r.hidden=false;b.querySelector('[data-n]').focus()},()=>{miss();say.textContent=s.why;say.hidden=false})}
+ if(s.t=='order'){const b=show(head(m.title,m.place)+`<p>${s.q} Toque na ordem certa.</p><div class="opts"></div><p class="say" aria-live="polite">Comece pelo primeiro.</p>`),el=b.querySelector('.opts');let n=0;
+  mix(s.i.map((t,i)=>[t,i])).forEach(([t,i])=>{const x=document.createElement('button');x.textContent=t;x.onclick=()=>{if(i!=n){miss();b.querySelector('.say').textContent='Ainda não. O que precisa acontecer antes disso?';return}n++;x.className='ok';x.disabled=true;x.textContent=n+'. '+t;beep(392+n*60);b.querySelector('.say').textContent='Isso. E depois?';if(n==s.i.length)setTimeout(next,900)};el.append(x)})}
+ if(s.t=='fill'){const b=show(head('Encham as talhas','João 2:7')+'<p>Toque em cada talha até a água chegar à borda.</p><div class="jars"></div>'),f=[0,0,0,0,0,0],el=b.querySelector('.jars');
+  f.forEach((_,i)=>{const x=document.createElement('button');const dr=()=>{x.setAttribute('aria-label',`Talha ${i+1}: ${['vazia','pela metade','cheia'][f[i]]}`);x.innerHTML=`<svg viewBox="0 0 80 110"><defs><clipPath id="j${i}"><path d="M24 10h32l-3 14q28 28 8 78H19q-20-50 8-78z"/></clipPath></defs><g clip-path="url(#j${i})"><path fill="#d8c6aa" d="M0 0h80v110H0z"/><path fill="#2d8aa8" d="M0 ${[110,60,14][f[i]]}h80v110H0z"/><path fill="#2b102626" d="M50 0h30v110H56q14-50-6-110z"/></g><path fill="#a58a6d" d="M20 6h40v7H20z"/></svg>`};dr();x.onclick=()=>{if(f[i]>1)return;f[i]++;beep(300+f[i]*90+i*20);dr();if(f.every(v=>v>1))setTimeout(next,800)};el.append(x)})}
+ if(s.t=='crowd'){const b=show(head('Quem tocou em mim?','Marcos 5:30–32')+`<p>Junte as três pistas e encontre a pessoa na multidão.</p><div class="crowd"></div><p class="say" hidden aria-live="polite"></p>${notes()}`),el=b.querySelector('.crowd');
+  mix(crowd).forEach(([l,t,ok])=>{const x=document.createElement('button');x.innerHTML='<canvas aria-hidden="true"></canvas><span></span>';x.lastChild.textContent=t;face2(x.firstChild,L[l]);x.onclick=()=>{if(ok){good();next()}else{miss();x.disabled=true;x.className='no';const p=b.querySelector('.say');p.hidden=false;p.textContent='Não foi essa pessoa. Quem tocou veio por trás, não tem nada de valor e treme.'}};el.append(x)})}
+ if(s.t=='fish'){const b=show(head('Lance o anzol','Mateus 17:27')+'<p>Puxe a linha quando o peixe passar pela faixa clara.</p><div id="sea"><i></i><svg viewBox="0 0 76 48"><path fill="#f7b267" d="M4 24Q26 0 54 22L74 8v32L54 28Q26 48 4 24z"/><path fill="#d9813c" d="M4 24q24 16 50 4l20 12V26H8z"/><circle cx="18" cy="20" r="3.4" fill="#2b1026"/><circle cx="4" cy="25" r="4" fill="#fff"/></svg></div><p class="say" aria-live="polite">Espere o momento certo.</p><div class="row"><button id="pull">Puxar a linha</button></div>');
+  const sv=b.querySelector('#sea svg'),id=fishRun=Math.random(),t0=performance.now();let p=0;const run=n=>{if(fishRun!=id)return;p=50+44*Math.cos((n-t0)/(rm?1700:950));sv.style.left=p+'%';requestAnimationFrame(run)};requestAnimationFrame(run);
+  b.querySelector('#pull').onclick=()=>{if(fishRun!=id)return;if(p>38&&p<62){fishRun=0;good();b.querySelector('.say').textContent='Peguei! Há algo brilhando na boca dele.';setTimeout(next,1100)}else{bad();b.querySelector('.say').textContent='Escapou. Tente de novo.'}}}}
+function finish(){const m=cur(),n=Math.max(1,3-S.err);S.lamps.push(n);S.m++;S.step=0;S.err=0;S.clues=[];S.bask=[];N=npcs();save();win();
+ const nx=cur();show(head(m.title,m.ref)+`<p>${m.end}</p><p>${lamps(n)}</p><p class="say">Abra a sua Bíblia em <b>${m.ref}</b> e leia o relato completo.</p><div class="row"><button data-x>${nx?'Seguir para '+nx.place:'Concluir a caminhada'}</button></div>`).querySelector('[data-x]').onclick=intro}
+const sum=()=>S.lamps.reduce((a,b)=>a+b,0);
+function ending(){S.seen=8;save();const b=show(head('A caminhada está completa','Mateus 28:20')+`<p class="big">${sum()} de 24</p><p>lâmpadas acesas em oito mistérios. “Eis que estou com vocês todos os dias, até o fim dos tempos.”</p><div class="row"><button data-q>Fazer o quiz final</button><button class="alt" data-x>Continuar andando</button></div>`);b.querySelector('[data-q]').onclick=()=>quiz(shut);b.querySelector('[data-x]').onclick=shut}
+function log(){const b=show(`<h2>Diário da caminhada</h2>${S.lamps.length?`<ul class="log">${S.lamps.map((n,i)=>`<li><h3>${M[i].title}</h3>${lamps(n)}<p><span class="ref">${M[i].ref}</span>, em ${M[i].place}</p></li>`).join('')}</ul>`:'<p>Os mistérios resolvidos aparecem aqui, com a passagem para você ler.</p>'}${cur()?`<div class="say"><b>Agora: ${cur().title}</b><p>${cur().intro}</p>${S.clues.map(j=>`<p><b>${cur().npc[j][1]}:</b> ${cur().npc[j][4]}</p>`).join('')}</div>`:''}<div class="row"><button data-x>Voltar ao mapa</button><button class="alt" data-q>Quiz</button><button class="alt" data-c>Tela inicial</button></div>`);b.querySelector('[data-x]').onclick=shut;b.querySelector('[data-q]').onclick=()=>quiz(shut);b.querySelector('[data-c]').onclick=()=>{shut();cover()}}
+function quiz(back){const qs=mix(Q).slice(0,10);let i=0,pt=0;const one=()=>{if(i>9){if(pt>S.best){S.best=pt;save()}win();const b=show(`<h2>Resultado do quiz</h2><p class="big">${pt} de 10</p><p>${pt>8?'Você conhece bem o Novo Testamento.':pt>5?'Muito bom. As passagens que faltaram valem uma leitura.':'Um bom começo. Leia as passagens e tente outra vez.'} Seu melhor resultado: ${S.best}.</p><div class="row"><button data-r>Jogar outra vez</button><button class="alt" data-x>Sair do quiz</button></div>`);b.querySelector('[data-r]').onclick=()=>quiz(back);b.querySelector('[data-x]').onclick=back;return}
+ const q=qs[i],b=show(`<div class="bar"><i style="width:${i*10}%"></i></div><p>Pergunta ${i+1} de 10, ${pt} ${pt==1?'acerto':'acertos'}</p><h2>${q[0]}</h2><div class="opts"></div><p class="say" hidden aria-live="polite"></p><div class="row"><button data-n hidden>Próxima</button><button class="alt" data-x>Sair do quiz</button></div>`),s=b.querySelector('.say'),n=b.querySelector('[data-n]');
+ const end=t=>{s.hidden=n.hidden=false;s.textContent=t+' Leia em '+q[4]+'.';i++;n.focus()};n.onclick=one;b.querySelector('[data-x]').onclick=back;
+ ask(b,q.slice(1,4),'',()=>{pt++;end('Certo!')},el=>{bad();el.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.textContent==q[1])x.className='ok'});end('A resposta é: '+q[1]+'.')})};one()}
+
+/* ---------- início ---------- */
+function cover(){play=false;$('cover').hidden=false;const on=S.seen>=0;$('bGo').textContent=on?'Continuar a caminhada':'Começar a caminhada';$('bNew').hidden=!on}
+function start(){$('cover').hidden=true;play=true;N=npcs();size();hud();if(S.seen<S.m||S.m==8&&S.seen<8)intro()}
+$('bGo').onclick=start;$('bNew').onclick=()=>{const b=show('<h2>Recomeçar do zero?</h2><p>As pistas e lâmpadas desta caminhada serão apagadas.</p><div class="row"><button data-y>Recomeçar</button><button class="alt" data-x>Cancelar</button></div>');b.querySelector('[data-x]').onclick=shut;b.querySelector('[data-y]').onclick=()=>{S={...fresh(),best:S.best,snd:S.snd};save();shut();start()}};
+$('bQuiz').onclick=()=>quiz(()=>{shut();$('act').hidden=true});$('bLog').onclick=log;
+const snd=()=>{$('bSnd').textContent=S.snd?'Som':'Mudo';$('bSnd').setAttribute('aria-pressed',S.snd)};$('bSnd').onclick=()=>{S.snd=!S.snd;snd();save();good()};
+setInterval(()=>play&&save(),4000);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,play}));
+const boot=d=>{let o=d?.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}if(o&&o.m>=0&&o.m<=M.length)S={...fresh(),...o};if(cur()&&S.clues.length>2&&S.step>=cur().steps.length)S.step=0;if(block(S.x,S.y)){S.x=300;S.y=560}snd();hud();cover();if(d?.play)start();requestAnimationFrame(frame)};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>

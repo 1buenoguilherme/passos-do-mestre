@@ -8,4 +8,4 @@ As falas são paráfrases dos Evangelhos, com a passagem indicada para leitura.
 
 ## Onze de ouro
 
-Simulador de futebol em `onze-de-ouro/index.html`: comece com 100 moedas, contrate jogadores do Brasileirão, escale o time e dispute liga, copa e taça continental. Os elencos ficam no começo do script, em `CLUBS`. Forças, preços e resultados são fictícios.
+Simulador de futebol em `onze-de-ouro/index.html`: escolha um clube das Séries A ou B, contrate jogadores com moedas e dispute o Brasileirão (38 rodadas, com acesso e queda), a Copa do Brasil e a Libertadores. No começo do script, `CLUBS` tem os elencos da Série A e `EXT` os clubes da Série B e do exterior. Forças, preços e resultados são fictícios.

@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Os passos de Moisés</title>
+<meta name="claude:search" content="Jogo bíblico em português, de investigação e mistério, com um quiz sobre a vida de Moisés. A pessoa anda por um mapa ilustrado do Egito ao monte Nebo, conversa com personagens, junta pistas e resolve quinze mistérios do Êxodo, de Números e de Deuteronômio, cada um com a passagem para ler. Visto de cima, estilo RPG, em azul-lápis, areia e dourado. Bible adventure game, Moses, Exodus quiz.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Marcellus&display=swap">
+<style>
+:root{--tyr:#17305e;--tyr2:#2a4c8c;--wh:#fffdf8;--ink:#16203a;--teal:#0b7d78;--soft:#e6edf8;--gold:#f6cf6b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--tyr);color:var(--ink);color-scheme:light;font:17px/1.5 "Alegreya Sans",Candara,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:700 17px/1.2 "Alegreya Sans",Candara,sans-serif;min-height:46px;padding:10px 20px;border:0;border-radius:10px;background:var(--tyr);color:#fff;cursor:pointer}
+button:hover{background:var(--tyr2)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+button.alt{background:#fff;color:var(--tyr);box-shadow:inset 0 0 0 2px var(--tyr)}
+button.alt:hover{background:var(--soft)}
+[hidden]{display:none!important}
+#app{position:relative;height:100%;overflow:hidden}
+#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#hud{position:absolute;inset:0 0 auto;display:flex;gap:12px;align-items:center;padding:10px 16px;background:var(--tyr);color:#fff}
+#goal{flex:1;line-height:1.25}
+#goal b{display:block;font:400 20px/1.15 Marcellus,Georgia,serif}
+#goal span{font-size:16px}
+#hud button{background:var(--tyr2);padding:8px 14px}
+#hud button:hover{background:#3b63ad}
+#joy{position:absolute;left:0;top:0;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;background:#17305e59;box-shadow:inset 0 0 0 3px #ffffffb3;pointer-events:none}
+#joy i{position:absolute;left:36px;top:36px;width:60px;height:60px;border-radius:50%;background:var(--wh);box-shadow:0 4px 0 #16203a66,inset 0 0 0 4px var(--tyr)}
+#joy.on{background:#17305e80}
+#map,#hud,#act{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#act{position:absolute;right:16px;bottom:46px;min-height:56px;background:var(--teal);box-shadow:0 5px 0 #07524f;width:max-content;max-width:calc(100% - 190px)}
+#act:hover{background:#0a6b67}
+#tip{position:absolute;left:50%;top:86px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--wh);padding:9px 16px;border-radius:10px;font-weight:700;text-align:center;box-shadow:0 4px 0 #0003;pointer-events:none}
+#veil{position:absolute;inset:0;z-index:5;background:#16203a88;display:flex;align-items:flex-end;justify-content:center;padding:16px}
+#box{position:relative;width:min(760px,100%);max-height:100%;overflow:auto;background:var(--wh);border-radius:16px;padding:22px clamp(18px,4vw,30px) 24px;display:grid;gap:14px}
+#box:focus{outline:0}
+.who{display:flex;gap:16px;align-items:center}
+.who canvas{width:84px;height:84px;border-radius:50%;background:#f0c987;flex:none}
+.who h2{font-size:27px}
+.ref{color:var(--teal);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.opts{display:grid;gap:9px}
+.opts button{text-align:left;background:var(--soft);color:var(--ink);font-weight:500;line-height:1.35}
+.opts button:hover:not(:disabled){background:#cfdcf1}
+.opts button:disabled{cursor:default}
+.opts .ok{background:var(--teal)!important;color:#fff;font-weight:700}
+.opts .no{background:#fff!important;color:#8a2338;box-shadow:inset 0 0 0 2px #c9657a;text-decoration:line-through}
+.say{background:var(--soft);border-radius:10px;padding:11px 15px}
+.jars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.jars button{background:none;padding:0}
+.jars svg{width:100%;display:block}
+@media(max-width:480px){.jars{grid-template-columns:repeat(3,minmax(0,1fr))}.jars svg{height:104px}}
+.crowd{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+.crowd button{display:grid;justify-items:center;gap:6px;background:var(--soft);color:var(--ink);font-weight:500;font-size:16px;line-height:1.25;padding:10px;align-content:start}
+.crowd canvas{width:64px;height:64px;border-radius:50%;background:#f0c987}
+.crowd .no{opacity:.45}
+#sea{position:relative;height:120px;border-radius:12px;background:linear-gradient(#3aa0b8,#125a80);overflow:hidden}
+#sea i{position:absolute;top:0;bottom:0;left:39%;width:22%;background:#ffffff38;border-inline:2px dashed #fff}
+#sea svg{position:absolute;top:36px;left:0;width:76px;margin-left:-38px}
+.lamps{display:inline-flex;gap:4px;vertical-align:middle}
+.lamps svg{width:34px;height:26px}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.log li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
+.log h3{font-size:20px}.log p{grid-column:1/-1}
+.bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--teal)}
+.big{font:400 52px/1 Marcellus,Georgia,serif;color:var(--tyr)}
+.cap{font-weight:700;color:#8f4a1d}
+.crowd .sim{background:var(--teal);color:#fff;font-weight:700}
+.porta{position:relative;width:min(300px,100%);justify-self:center}
+.porta svg{display:block;width:100%;border-radius:12px}
+.porta button{position:absolute;min-height:0;padding:0;border-radius:4px;background:#fff3;box-shadow:inset 0 0 0 2px #fff9}
+.porta button::after{content:"";position:absolute;inset:-9px}
+.porta button:hover{background:#fff6}
+.porta .ok{background:#9c1f2e}
+.abre{position:relative;height:130px;border-radius:12px;overflow:hidden;background:linear-gradient(#ffe2a6 30%,#d9ae6c 30%)}
+.abre i{position:absolute;top:14%;bottom:0;width:calc(50% - var(--p,0%)*.34);background:linear-gradient(#7fd3d0,#1f86a0 18%,#0d3f66)}
+.abre i:first-child{left:0;border-right:6px solid #eafaf6}.abre i:nth-child(2){right:0;border-left:6px solid #eafaf6}
+.abre b{position:absolute;left:0;bottom:0;height:8px;width:var(--p,0%);background:var(--gold)}
+#pull{touch-action:none;-webkit-user-select:none;user-select:none;min-height:56px}
+.med{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-items:center;font-weight:700}
+.med div{height:22px;border-radius:11px;background:var(--soft);overflow:hidden}.med i{display:block;height:100%;background:var(--teal)}.med i.mau{background:#b3402f}
+.vista{width:100%;border-radius:12px;display:block}
+#cover{position:absolute;inset:0;overflow:auto;background:#17305e}
+#cover>svg{position:absolute;inset:0;width:100%;height:100%}
+#cover>div{position:relative;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:clamp(26px,6vh,64px) max(6vw,20px) clamp(24px,5vh,48px);background:linear-gradient(#17305ef2,#17305eb0 30%,#17305e00 52%,#3a210f00 62%,#3a210fe6)}
+#cover h1{font-size:clamp(42px,8vw,76px);color:#fff}
+#cover header{display:grid;gap:12px;max-width:600px;color:#fff}
+#cover header p{font-size:19px;font-weight:500;max-width:30em}
+#cover footer{display:grid;gap:12px;color:#fff}
+#cover footer p{font-size:15px;max-width:46em}
+#cover .main{background:#fff;color:var(--tyr);min-height:54px;font-size:19px}
+#cover .main:hover{background:var(--soft)}
+#cover .alt{background:var(--tyr);color:#fff;box-shadow:inset 0 0 0 2px #fff}
+#cover .alt:hover{background:var(--tyr2)}
+</style></head><body>
+<div id="app">
+<canvas id="map" aria-label="Mapa do jogo: ande com o analógico ou com as setas"></canvas>
+<div id="hud"><div id="goal" aria-live="polite"></div><button id="bLog">Diário</button><button id="bSnd" aria-pressed="true">Som</button></div>
+<div id="tip" role="status" hidden></div>
+<div id="joy" aria-hidden="true"><i></i></div>
+<button id="act" hidden></button>
+<div id="veil" hidden><div id="box" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<section id="cover">
+<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17305e"/><stop offset=".55" stop-color="#3f6fa8"/><stop offset="1" stop-color="#ffd58a"/></linearGradient>
+<linearGradient id="g2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0d3f66"/><stop offset=".8" stop-color="#1f86a0"/><stop offset="1" stop-color="#7fd3d0"/></linearGradient>
+<linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3c878"/><stop offset="1" stop-color="#8f5a34"/></linearGradient>
+<linearGradient id="g4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdf8a" stop-opacity="0"/><stop offset=".3" stop-color="#ffc24d"/><stop offset="1" stop-color="#fff3c4"/></linearGradient></defs>
+<path fill="url(#g1)" d="M0 0h1200v560H0z"/>
+<g fill="#fff" opacity=".8"><circle cx="820" cy="70" r="2"/><circle cx="910" cy="150" r="1.6"/><circle cx="1040" cy="60" r="2.2"/><circle cx="1130" cy="170" r="1.7"/><circle cx="700" cy="40" r="1.5"/><circle cx="980" cy="210" r="1.5"/></g>
+<path fill="#c98f5a" d="M330 520l110-70 90 40 120-90 110 80 90-36 90 76z"/><path fill="#a96d48" d="M330 540l150-44 120 24 130-50 210 70z"/>
+<path fill="url(#g3)" d="M440 530h320l250 270H150z"/><path fill="#fff1c4" opacity=".45" d="M560 530h80l60 270H470z"/>
+<path fill="url(#g4)" d="M575 90q-18 120 0 240t-6 205h62q-14-90 2-205t-8-240q-24-26-50 0z"/><path fill="#fffbe6" opacity=".8" d="M592 150q-8 110 4 200t-2 185h18q-4-100 4-190t-6-195z"/>
+<path fill="url(#g2)" d="M0 250q90-46 180-10t170 6q70 30 86 120t20 170q-60 130-300 264H0z"/>
+<path fill="#0d3f66" opacity=".45" d="M0 380q120-30 220 6t160 40q20 60 30 130-90 110-280 244H0z"/>
+<g transform="matrix(-1 0 0 1 1200 0)"><path fill="url(#g2)" d="M0 250q90-46 180-10t170 6q70 30 86 120t20 170q-60 130-300 264H0z"/><path fill="#0d3f66" opacity=".45" d="M0 380q120-30 220 6t160 40q20 60 30 130-90 110-280 244H0z"/></g>
+<g fill="none" stroke="#e9fbf5" stroke-width="9" stroke-linecap="round"><path d="M0 250q90-46 180-10t170 6q70 30 86 120t20 170"/><path d="M1200 250q-90-46-180-10t-170 6q-70 30-86 120t-20 170"/></g>
+<g fill="none" stroke="#bfeee6" stroke-width="4" stroke-linecap="round" opacity=".6"><path d="M70 320q120-26 220 20M60 450q140-20 260 40M90 590q110-20 200 20M1130 320q-120-26-220 20M1140 450q-140-20-260 40M1110 590q-110-20-200 20"/></g>
+<g fill="#5b3a2c"><path d="M566 560q0-26 8-34 8 8 8 34zM588 556q0-24 7-32 8 8 8 32zM612 560q0-28 8-36 8 8 8 36zM636 556q0-22 7-30 7 8 7 30z"/><circle cx="574" cy="522" r="5"/><circle cx="595" cy="519" r="5"/><circle cx="620" cy="519" r="5"/><circle cx="643" cy="521" r="5"/></g>
+<g transform="translate(652 738)"><path fill="#4a2a1a" opacity=".4" d="M-40 0q60 30 190 34L50-6z"/>
+<path fill="#f3e6cb" d="M-44 2q4-130 16-190 28-18 58 0 14 66 18 190-46 14-92 0z"/><path fill="#c9ab84" d="M6-196q14 2 24 8 14 66 18 190-14 6-30 7 8-110-12-205z"/>
+<path fill="#a63d2f" d="M-30-188q30-20 62 0 10 38 12 74-46 36-76 120-8 2-14-2 2-124 16-192z"/><path fill="#732318" d="M4-197q16 0 28 9 10 38 12 74-16 14-28 30 6-68-12-113z"/>
+<path fill="none" stroke="#5a3424" stroke-width="8" stroke-linecap="round" d="M74-64L92-318"/><path fill="#f3e6cb" d="M22-176q34-20 62-64l12 8q-16 62-60 100z"/><circle cx="90" cy="-242" r="9" fill="#b87a4e"/>
+<path fill="#f3e6cb" d="M-26-176q-40-16-66-58l-12 8q20 60 66 94z"/><circle cx="-98" cy="-236" r="9" fill="#b87a4e"/>
+<ellipse cx="1" cy="-216" rx="22" ry="26" fill="#d8d2c4"/><path fill="#d8d2c4" d="M-22-218q-6 38-2 50 24 12 50 0 4-20-4-50z"/></g>
+</svg>
+<div><header><h1>Os passos de Moisés</h1><p>Do cesto no rio Nilo ao alto do monte Nebo: ouça as pessoas, junte as pistas e resolva quinze mistérios da vida de Moisés.</p></header>
+<footer><div class="row"><button id="bGo" class="main">Começar a jornada</button><button id="bNew" class="alt" hidden>Recomeçar do zero</button><button id="bQuiz" class="alt">Só o quiz</button></div>
+<p>As falas são paráfrases da Bíblia, com a passagem indicada para você ler. O mapa é simplificado, e as falas e os figurantes imaginados para o jogo estão marcados.</p></footer></div>
+</section>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),T=Math.PI*2,W=3000,H=2460,rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const mix=a=>{a=[...a];for(let i=a.length;i-->1;){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ---------- aparência dos personagens ----------
+   r roupa, m manto, s pele, h cabelo, v véu, b barba, l cabelo longo, e egípcio (saiote e colar), n toucado do faraó, c cajado, k tamanho */
+const L={
+ miria:{r:'#e9c46a',m:'#b5543a',s:'#b87a4e',v:'#b5543a',k:.82},
+ principe:{r:'#fffaf0',m:'#2f63a8',s:'#b87a4e',h:'#1d1620',e:1},
+ fugitivo:{r:'#efe2c6',m:'#8a6a44',s:'#b87a4e',h:'#2b1a14',b:1,c:1},
+ moises:{r:'#f3e6cb',m:'#a63d2f',s:'#b87a4e',h:'#8c8479',b:1,l:1,c:1},
+ anciao:{r:'#f8efdc',m:'#a63d2f',s:'#b87a4e',h:'#efebe2',b:1,l:1,c:1},
+ joquebede:{r:'#7d9bb8',m:'#35506e',s:'#b87a4e',v:'#35506e'},
+ princesa:{r:'#fffaf0',m:'#e0a92e',s:'#a86b42',h:'#1d1620',l:1,j:1},
+ serva:{r:'#f3ead6',m:'#3f8f86',s:'#96603a',h:'#1d1620',l:1},
+ feitor:{r:'#f3ead6',m:'#a63d2f',s:'#a86b42',h:'#1d1620',e:1},
+ escriba:{r:'#fffaf0',m:'#3f8f86',s:'#96603a',h:'#1d1620',e:1},
+ farao:{r:'#fffaf0',m:'#e0a92e',s:'#a86b42',h:'#1d1620',e:1,n:1},
+ mago:{r:'#e9d9b0',m:'#5a3f8c',s:'#96603a',h:'#1d1620',e:1},
+ soldado:{r:'#d9b25a',m:'#7a2f2a',s:'#96603a',h:'#1d1620',e:1},
+ hebreu:{r:'#a7683c',m:'#6b4a35',s:'#a86b42',h:'#2b1a14',b:1},
+ hebreu2:{r:'#8f9a5e',m:'#55603a',s:'#b87a4e',h:'#4a2a1a',b:1},
+ oleiro:{r:'#c98d4e',m:'#8a4f33',s:'#96603a',h:'#2b1a14'},
+ mulher:{r:'#e8d9c6',m:'#8b6f5c',s:'#b87a4e',v:'#8b6f5c'},
+ mae:{r:'#c65b6b',m:'#8e3350',s:'#a86b42',v:'#d98a96'},
+ menino:{r:'#f0c15a',m:'#d0702f',s:'#b87a4e',h:'#2b1a14',k:.72},
+ reuel:{r:'#64578f',m:'#d7c9a0',s:'#a86b42',h:'#d8d2c4',b:1,c:1},
+ zipora:{r:'#0b7d78',m:'#e08a3c',s:'#96603a',v:'#e08a3c'},
+ irma:{r:'#a8586f',m:'#e4d3c0',s:'#96603a',v:'#e4d3c0'},
+ pastor:{r:'#b59b72',m:'#5f5138',s:'#96603a',h:'#2b1a14',b:1,c:1},
+ arao:{r:'#dfe9f5',m:'#3b5fa0',s:'#b87a4e',h:'#b9b2a6',b:1},
+ miriaV:{r:'#e9c46a',m:'#b5543a',s:'#b87a4e',v:'#b5543a'},
+ josue:{r:'#4f86b3',m:'#7a3b2a',s:'#a86b42',h:'#2b1a14',b:1},
+ calebe:{r:'#587a4e',m:'#c8b27a',s:'#b87a4e',h:'#4a2a1a',b:1},
+ hur:{r:'#c9a24c',m:'#6a3b22',s:'#a86b42',h:'#8c8479',b:1},
+ anc:{r:'#d8cdb4',m:'#54613f',s:'#b87a4e',h:'#d8d2c4',b:1},
+ levita:{r:'#fffaf0',m:'#8a95a8',s:'#b87a4e',h:'#4a2a1a',b:1},
+ espia:{r:'#8d5a3c',m:'#d7d0bf',s:'#a86b42',h:'#22181a',b:1},
+ eleazar:{r:'#fffaf0',m:'#3b5fa0',s:'#b87a4e',h:'#4a2a1a',b:1}};
+
+/* ---------- os quinze mistérios ----------
+   npc: [figura, nome, dx, dy, fala, passagem]; heart: círculo verde; det: nota de contexto; passos em steps */
+const M=[
+{place:'Margem do Nilo',x:620,y:860,title:'O cesto entre os juncos',ref:'Êxodo 1:22 a 2:10',hero:'miria',
+ intro:'O faraó mandou lançar ao rio todo menino hebreu que nascer. Nesta primeira parte, você é Miriã, a irmã mais velha. Há um segredo na sua casa: um bebê de três meses que não dá mais para esconder. Como ele vai escapar?',
+ npc:[['joquebede','Joquebede, sua mãe',110,70,'“Escondi seu irmão por três meses. Agora ele chora alto demais. Tenho um cesto de junco, betume e piche: nem uma gota de água pode entrar.”','Êxodo 2:2–3; o nome dela está em Êxodo 6:20'],
+      ['hebreu','Vizinho hebreu',-20,120,'“A ordem do faraó vale para todo o povo: os meninos vão para o rio, as meninas podem viver. Cuidado com quem ouve você.”','Êxodo 1:22'],
+      ['serva','Serva da princesa',-60,-70,'“A filha do faraó desce para se banhar no rio, e nós passeamos pela margem. Se houver algo entre os juncos, ela vai ver.”','Êxodo 2:5']],
+ heart:[-105,35,'Ir até os juncos'],
+ steps:[{t:'order',q:'O plano da sua mãe precisa dar certo. Em que ordem tudo acontece?',i:['Pegar um cesto de junco.','Vedar o cesto com betume e piche.','Deitar o bebê dentro dele.','Deixar o cesto entre os juncos, à beira do rio.','Ficar de longe, para ver o que acontece.']},
+        {t:'q',q:'A filha do faraó manda buscar o cesto, abre e vê o menino chorando. Ela tem pena: “É um menino dos hebreus.” Você sai do esconderijo. O que diz?',o:['Quer que eu chame uma mulher hebreia para amamentar o menino?','Esse menino é meu irmão! Devolva!','Não sei de nada, só estava passando.'],why:'Você pode ajudar sem revelar o segredo. O bebê tem fome, e existe alguém perfeito para cuidar dele.'},
+        {t:'q',q:'“Vá”, diz a princesa. Quem você vai chamar?',o:['A própria mãe do menino.','Uma ama do palácio.','A vizinha mais rica.'],why:'Imagine quem mais queria ter o bebê de volta nos braços.'}],
+ end:'A princesa ainda paga à mãe do menino para criá-lo! Quando ele cresce, é levado ao palácio e passa a ser filho da filha do faraó. Ela lhe dá o nome de Moisés: “Porque eu o tirei das águas.”',
+ det:'A palavra hebraica usada para esse cesto é a mesma da arca de Noé: as duas salvam vidas em cima da água.'},
+{place:'Canteiro de obras',x:920,y:520,title:'O segredo na areia',ref:'Êxodo 2:11–15 e Atos 7:22–29',hero:'principe',
+ intro:'Você agora é Moisés. Cresceu no palácio, estudou toda a sabedoria dos egípcios e tem cerca de quarenta anos. Hoje saiu para ver de perto o trabalho forçado dos hebreus, o seu povo. O que acontecer aqui vai mudar a sua vida.',
+ npc:[['hebreu','Hebreu ferido',-110,80,'“O egípcio me bate desde cedo, e ninguém faz nada. Somos escravos: quem vai nos defender?”','Êxodo 2:11'],
+      ['oleiro','Oleiro hebreu',115,75,'“Você se veste como egípcio, mas dizem que nasceu entre nós. Olhe em volta: para um lado e para o outro, não há ninguém por perto.”','Êxodo 2:12'],
+      ['feitor','Feitor egípcio',135,-30,'“Barro, tijolo, trabalho pesado! O faraó tem medo de que esse povo cresça mais do que nós.”','Êxodo 1:9–14']],
+ heart:[10,105,'Ver o que acontece'],
+ steps:[{t:'order',q:'Um egípcio espanca um hebreu diante de você. Reconstrua o que Moisés fez.',i:['Vê o egípcio batendo no hebreu.','Olha para um lado e para o outro.','Como não vê ninguém, mata o egípcio.','Esconde o corpo na areia.']},
+        {t:'search',lb:'Examinar a areia',hint:'Procure onde a areia foi remexida',ok:'A areia remexida',okref:'Êxodo 2:12',oktx:'Aqui a areia está fofa e mais escura, com marcas de alguém que cavou com pressa. O segredo está debaixo dos seus pés. Será que ninguém viu mesmo?',okbt:'Voltar no dia seguinte',no:'Nada neste lugar',
+         spots:[[-190,150,'Só pegadas de trabalhadores, indo e voltando do poço de barro.'],[175,175,'',1],[215,20,'Areia dura e lisa. Ninguém cavou aqui.'],[-60,205,'Pedaços de tijolo quebrado e palha velha. Não é isto.']],k:'mound'},
+        {t:'q',q:'No dia seguinte, dois hebreus brigam. Você pergunta ao culpado: “Por que bate no seu companheiro?” O que ele responde?',o:['Quem pôs você por chefe e juiz sobre nós? Quer me matar, como matou o egípcio?','Desculpe, não vai acontecer de novo.','Ele me deve dinheiro.'],why:'A resposta mostra que o segredo da areia já não é segredo.'},
+        {t:'q',q:'“Com certeza já descobriram”, você pensa, com medo. O faraó fica sabendo e quer matar você. O que você faz?',o:['Fujo para a terra de Midiã.','Peço perdão ao faraó e fico no palácio.','Junto um exército de hebreus.'],why:'Ficar perto do faraó é morte certa, e o povo ainda não entende você.'}],
+ end:'Moisés pensava que o seu povo entenderia que Deus o usaria para libertá-lo, mas ninguém entendeu. Ele perde o palácio, o nome e a casa num só dia, e foge para o deserto.',
+ det:'Muita gente lembra da cena como “o soldado que Moisés matou”. O texto diz apenas “um egípcio”; pelo que ele fazia, pode ter sido um feitor dos escravos.'},
+{place:'Poço de Midiã',x:2660,y:1780,title:'O estrangeiro junto ao poço',ref:'Êxodo 2:15–22',hero:'fugitivo',
+ intro:'Depois de uma longa fuga pelo deserto, você se senta junto a um poço em Midiã. Não tem casa, nem rebanho, nem amigos. Mas há uma injustiça acontecendo bem na sua frente. Descubra qual.',
+ npc:[['zipora','Zípora',-115,60,'“Somos sete irmãs e cuidamos do rebanho do nosso pai, o sacerdote de Midiã. Tiramos a água, e os outros sempre tomam a nossa vez.”','Êxodo 2:16–17'],
+      ['pastor','Pastor no poço',120,15,'“Saiam daí! Primeiro bebem as minhas ovelhas. Essas moças que esperem.”','Êxodo 2:17'],
+      ['irma','Irmã de Zípora',70,110,'“Os bebedouros estão vazios, e as ovelhas morrem de sede. Nosso pai vai estranhar se voltarmos cedo: nunca voltamos.”','Êxodo 2:16,18']],
+ heart:[0,55,'Levantar e ajudar'],
+ steps:[{t:'q',q:'Os pastores expulsam as moças. Você acabou de perder tudo por se meter numa briga. E agora?',o:['Levanto-me, defendo as moças e dou água ao rebanho.','Finjo que não vi. Já tenho problemas demais.','Ajudo os pastores, que são mais fortes.'],why:'O coração de Moisés ainda não suporta injustiça. Desta vez, porém, ele ajuda sem matar ninguém.'},
+        {t:'fill'},
+        {t:'q',q:'As moças chegam cedo em casa, e o pai pergunta por quê. Como elas descrevem você?',o:['Um egípcio nos livrou dos pastores e ainda tirou água para nós.','Um hebreu fugido do faraó.','Um anjo do deserto.'],why:'Elas julgam pela roupa e pelo jeito de falar. De onde você parece ter vindo?'}],
+ end:'Reuel, o pai, manda buscar você: “Por que deixaram o homem lá? Chamem-no para comer!” Você fica, casa-se com Zípora e tem um filho, Gérson, porque diz: “Sou estrangeiro em terra alheia.”',
+ det:'Reuel também é chamado de Jetro em outros trechos, como Êxodo 3:1. Ele volta à história mais tarde, com um conselho precioso (Êxodo 18).'},
+{place:'Monte Horebe',x:2560,y:1300,title:'O fogo que não queima',ref:'Êxodo 3:1 a 4:17',hero:'moises',
+ intro:'Passaram-se quarenta anos. Você tem oitenta e pastoreia as ovelhas do seu sogro. Hoje levou o rebanho para além do deserto, até o monte Horebe. Lá em cima há uma luz estranha, que não se apaga.',
+ npc:[['pastor','Pastor do deserto',-120,95,'“Arbusto seco pega fogo e vira cinza num instante. Aquele ali arde há horas e continua verde. Nunca vi isso.”','Personagem imaginado; a sarça está em Êxodo 3:2–3'],
+      ['menino','Gérson, seu filho',105,105,'“Pai, por que o senhor fala tão pouco? O senhor diz que tem a boca pesada.”','A cena é imaginada; a dificuldade de falar está em Êxodo 4:10'],
+      ['zipora','Zípora',135,25,'“Chegam notícias do Egito. O rei antigo morreu, mas o seu povo continua gemendo e clamando por socorro.”','A cena é imaginada; a notícia está em Êxodo 2:23–24']],
+ heart:[0,58,'Chegar perto da sarça'],
+ steps:[{t:'q',q:'Do meio da sarça, uma voz chama: “Moisés! Moisés!” “Estou aqui”, você responde. O que a voz pede primeiro?',o:['Tire as sandálias, pois o lugar em que você está é terra santa.','Traga água para apagar o fogo.','Sacrifique uma ovelha agora.'],why:'Não é uma tarefa. É um gesto de respeito, com os pés no chão.'},
+        {t:'q',q:'“Eu vi a aflição do meu povo. Vá, eu envio você ao faraó.” Você pergunta: “E se quiserem saber o nome de quem me enviou?” Qual é a resposta?',o:['Eu Sou o que Sou. Diga: “Eu Sou me enviou a vocês.”','Diga que foi o rei de Midiã.','Não diga nome nenhum.'],why:'O nome fala de alguém que simplesmente é, e sempre será.'},
+        {t:'order',q:'“E se não acreditarem em mim?” Deus lhe dá sinais. Ponha na ordem do relato.',i:['“O que é isso na sua mão?” “Uma vara.”','A vara no chão vira serpente, e você foge dela.','Você pega a serpente pela cauda, e ela volta a ser vara.','A mão, posta no peito, sai leprosa; posta de novo, sai sã.']},
+        {t:'q',q:'“Senhor, nunca fui bom de fala. Tenho a boca pesada.” Quem vai falar junto com você?',o:['Arão, meu irmão.','Jetro, meu sogro.','Ninguém: terei de ir sozinho.'],why:'Ele é levita, fala bem e já está a caminho para encontrar você.'}],
+ end:'Com a vara na mão, você pede licença a Jetro, que responde: “Vá em paz.” O homem que fugiu do Egito com medo volta para lá com uma missão: “Deixe o meu povo ir.”',
+ det:'Horebe é outro nome do monte Sinai. O mesmo monte aparece mais tarde, com fogo, trovões e as tábuas da lei.'},
+{place:'Palácio do faraó',g:'pal',x:780,y:1330,title:'Tijolos sem palha',ref:'Êxodo 5:1 a 7:13',hero:'moises',
+ intro:'Você e Arão entram no palácio e dizem: “Assim diz o Senhor: deixe o meu povo ir.” O faraó não só recusa: ele piora tudo. Descubra o que ele mandou fazer.',
+ npc:[['farao','Faraó',0,-25,'“Quem é o Senhor, para que eu obedeça à sua voz? Não conheço o Senhor e não deixarei Israel ir.”','Êxodo 5:2'],
+      ['feitor','Feitor do faraó',-125,55,'“Ordem nova: não damos mais palha para os tijolos. Eles que procurem! E a quantidade por dia continua a mesma.”','Êxodo 5:7–8'],
+      ['hebreu2','Chefe dos trabalhadores',120,75,'“Fomos açoitados porque faltaram tijolos. Vocês nos tornaram odiosos ao faraó e puseram uma espada na mão dele!”','Êxodo 5:14,21']],
+ heart:[0,95,'Ajudar o povo'],
+ steps:[{t:'collect',k:'straw',n:12,lb:'Recolha a palha',tip:'O povo se espalha atrás de palha. Ande e recolha doze feixes',pts:[[-210,90],[-170,190],[-80,230],[20,250],[120,225],[215,180],[250,60],[290,-40],[-245,-20],[180,-130],[60,175],[-150,-160]]},
+        {t:'q',q:'Cansado, você ora: “Senhor, por que maltrataste este povo? Por que me enviaste?” O que Deus responde?',o:['Agora você verá o que farei ao faraó. Eu os tirarei da escravidão.','Você falhou. Volte para Midiã.','Esqueça o povo e salve a si mesmo.'],why:'A promessa não mudou por causa da recusa do faraó.'},
+        {t:'q',q:'De volta ao palácio, Arão lança a vara no chão, e ela vira serpente. Os magos do Egito fazem o mesmo com as deles. O que acontece?',o:['A vara de Arão engole as varas deles.','As serpentes dos magos vencem.','Todas viram pó.'],why:'Os magos imitam o sinal, mas não conseguem segurar o resultado.'}],
+ end:'Mesmo vendo tudo, o coração do faraó se endurece, e ele não escuta. Ele disse que não conhecia o Senhor. Agora vai conhecer.',
+ det:'Misturar palha ao barro deixa o tijolo mais firme enquanto seca ao sol. Uma pintura egípcia, na tumba de Rekhmire, mostra trabalhadores fazendo tijolos assim.'},
+{place:'Palácio do faraó',g:'pal',x:780,y:1330,title:'As dez pragas',ref:'Êxodo 7:14 a 11:10',hero:'moises',
+ intro:'O faraó continua dizendo não. Uma após outra, dez pragas caem sobre o Egito. Ouça quem sobreviveu a elas e reconstrua a sequência.',
+ npc:[['serva','Mulher egípcia',-130,70,'“Primeiro a água do Nilo virou sangue, e cavamos poços para beber. Depois vieram rãs até nas camas! Mais tarde as moscas encheram as casas, e logo o nosso gado morreu de peste.”','Êxodo 7:20–24; 8:3,24; 9:6'],
+      ['mago','Mago do faraó',125,60,'“Imitamos o sangue e as rãs, mas não os piolhos que vieram em seguida. Dissemos ao rei: isto é o dedo de Deus! Depois da peste no gado, tivemos tantas úlceras que nem ficávamos de pé.”','Êxodo 8:18–19 e 9:11'],
+      ['escriba','Oficial do faraó',20,125,'“O granizo quebrou tudo, e os gafanhotos comeram o que sobrou. Aí vieram três dias de trevas. Eu disse ao rei: não vê que o Egito está destruído?”','Êxodo 9:25; 10:7,15,22']],
+ heart:[0,70,'Reconstruir a história'],
+ steps:[{t:'order',q:'As cinco primeiras pragas.',i:['Água em sangue','Rãs','Piolhos','Moscas','Peste nos animais']},
+        {t:'order',q:'E as cinco últimas.',i:['Úlceras','Granizo com fogo','Gafanhotos','Três dias de trevas','A morte dos primogênitos']},
+        {t:'q',q:'Durante as moscas, o granizo e as trevas, o que acontecia em Gósen, onde moravam os israelitas?',o:['Nada disso os atingia, e havia luz nas suas casas.','Acontecia tudo igual.','Todos tinham fugido de lá.'],why:'O texto faz questão de mostrar a diferença entre Gósen e o resto do Egito.'}],
+ end:'“Saia da minha frente!”, grita o faraó. “No dia em que você vir o meu rosto outra vez, morrerá.” “Como quiser”, responde Moisés. Falta a última praga, a mais terrível, e o povo precisa se preparar.',
+ det:'A Bíblia não diz o nome deste faraó. Estudiosos sugerem mais de um rei, mas não há certeza. A última praga é anunciada aqui e acontece no próximo mistério.'},
+{place:'Gósen',x:1120,y:920,title:'A noite da passagem',ref:'Êxodo 12:1 a 13:19',hero:'moises',
+ intro:'É o fim da tarde do dia catorze. À meia-noite, a última praga passará pelo Egito. Cada família israelita recebeu instruções muito exatas. Descubra quais são, antes que escureça.',
+ npc:[['hebreu','Pai de família',-130,60,'“Escolhemos um cordeiro sem defeito. O sangue vai numa bacia, e um ramo de hissopo serve de pincel. Devo marcar os dois lados e a parte de cima da porta. No chão, nunca.”','Êxodo 12:5,7,22'],
+      ['mae','Mãe de família',-60,115,'“O pão vai sem fermento: não há tempo de esperar a massa crescer. Comemos com ervas amargas, para lembrar da escravidão.”','Êxodo 12:8,39'],
+      ['anc','Ancião',125,85,'“Cinto na cintura, sandálias nos pés e cajado na mão. Ninguém sai de casa até de manhã. E não podemos esquecer os ossos de José!”','Êxodo 12:11,22 e 13:19']],
+ heart:[0,85,'Ir até a porta'],
+ steps:[{t:'door'},
+        {t:'q',q:'Como a família deve comer o cordeiro nesta noite?',o:['Com pressa, pronta para viajar.','Com calma, como numa festa de dias.','Do lado de fora, no quintal.'],why:'Lembre o que o ancião disse sobre o cinto, as sandálias e o cajado.'},
+        {t:'q',q:'À meia-noite há um grande clamor no Egito: morrem os primogênitos, até o do faraó. Ele chama Moisés e Arão no meio da noite. O que diz?',o:['Levantem-se e saiam! Vão e sirvam ao Senhor, como pediram.','Amanhã conversamos.','Podem ir, mas deixem as crianças.'],why:'Desta vez ele não negocia nada. Quer o povo fora dali na mesma hora.'}],
+ end:'Depois de 430 anos, uma multidão sai do Egito com rebanhos, massa de pão sem fermento e presentes dos vizinhos. Moisés leva os ossos de José, como ele tinha pedido. De dia, uma coluna de nuvem vai à frente; de noite, uma coluna de fogo.',
+ det:'Páscoa vem do hebraico Pessach, ligado a “passar por cima”: o sangue na porta era o sinal para a praga passar adiante.'},
+{place:'Margem do mar Vermelho',x:1290,y:1330,title:'Sem saída',ref:'Êxodo 14:1 a 15:21',hero:'moises',
+ intro:'O povo está acampado diante do mar. Atrás, uma nuvem de poeira cresce: o faraó se arrependeu e vem com seus carros de guerra. Mar na frente, exército atrás. Há alguma saída?',
+ npc:[['anc','Ancião apavorado',-120,75,'“Não havia sepulturas no Egito, para você nos trazer para morrer no deserto? Era melhor servir aos egípcios!”','Êxodo 14:11–12'],
+      ['josue','Josué',-50,125,'“Contei de longe: seiscentos carros escolhidos, cavaleiros e todo o exército. Estão muito perto.”','A contagem está em Êxodo 14:7; a fala é imaginada'],
+      ['miriaV','Miriã, sua irmã',60,110,'“A coluna de nuvem saiu da nossa frente e foi para trás de nós. Está entre o nosso povo e os egípcios. Eles não conseguem chegar!”','Êxodo 14:19–20; a fala é imaginada']],
+ heart:[105,20,'Ir até a beira do mar'],
+ steps:[{t:'q',q:'O povo grita com você. O que você responde?',o:['Não tenham medo. O Senhor lutará por vocês; fiquem calmos.','Vocês têm razão, vamos voltar.','Cada um por si: nadem!'],why:'O povo só olha para trás. Moisés aponta para quem está com eles.'},
+        {t:'hold'},
+        {t:'cross',to:[440,0],lb:'Atravesse o mar a pé enxuto'},
+        {t:'q',q:'Os egípcios entram no mar atrás de vocês, e as rodas dos carros travam. Todo o povo já está do outro lado. O que Moisés faz?',o:['Estende a mão sobre o mar, e as águas voltam ao lugar.','Manda o povo lutar com pedras.','Volta para negociar com o faraó.'],why:'O mesmo gesto que abriu o caminho agora o fecha.'}],
+ end:'Ao amanhecer, o mar volta à sua força e cobre os carros. Israel está livre. Miriã pega um tamborim, e as mulheres dançam com ela: “Cantem ao Senhor, porque triunfou gloriosamente!”',
+ det:'O nome hebraico, Yam Suf, também pode ser lido como “mar de juncos”. O lugar exato da travessia é debatido até hoje; o do mapa é só uma escolha do jogo.'},
+{place:'Deserto de Sim e Refidim',x:1880,y:1840,title:'Pão do céu, água da rocha',ref:'Êxodo 15:22 a 17:7',hero:'moises',
+ intro:'O povo está livre, mas com fome e sede. Em Mara, a água era amarga e só ficou boa quando Moisés jogou nela um pedaço de madeira. Agora já não há pão. De manhã, porém, há algo branco no chão.',
+ npc:[['mulher','Mulher israelita',-125,70,'“O que é isto? É fino como geada, branco como semente de coentro, e tem gosto de bolo de mel!”','Êxodo 16:14–15,31'],
+      ['hebreu2','Homem com um pote',-30,125,'“Guardei um pouco para amanhã, e encheu de bichos! Só na véspera do sábado dá para guardar, e então recolhemos o dobro.”','Êxodo 16:20–24'],
+      ['anc','Ancião de Israel',125,70,'“A ordem é passar adiante do povo, levando alguns anciãos e a vara que tocou o Nilo. A rocha certa é a que tem anciãos esperando ao lado.”','Êxodo 17:5–6; o detalhe da espera é do jogo']],
+ heart:[10,55,'Ver o que caiu do céu'],
+ steps:[{t:'collect',k:'mana',n:10,lb:'Recolha o maná',tip:'Recolha só o bastante para hoje',pts:[[-210,40],[-180,150],[-90,195],[10,205],[110,180],[190,120],[215,10],[130,-60],[-70,-70],[-150,-40]]},
+        {t:'q',q:'Uns recolheram muito e outros pouco. Quando mediram, o que descobriram?',o:['Não sobrava a quem recolheu muito nem faltava a quem recolheu pouco.','Os mais fortes ficaram ricos.','Não havia o bastante para todos.'],why:'Cada um tinha exatamente o que precisava comer.'},
+        {t:'search',k:'boulder',lb:'Examinar esta rocha',hint:'Procure a rocha em Refidim. Lembre a pista do ancião',ok:'A rocha em Horebe',okref:'Êxodo 17:6',oktx:'Os anciãos abrem caminho. Você ergue a vara que tocou o Nilo e fere a rocha, como Deus mandou. Um estalo, um fio, e então um jorro: água para todo o povo!',okbt:'Beber com o povo',no:'Rocha seca',
+         spots:[[-165,-50,'Só lagartos e pó. Não há ninguém por perto.'],[245,170,'',1],[250,-70,'Uma rocha bonita, mas ninguém espera por você aqui.'],[-215,215,'Esta fica atrás do acampamento. A ordem era ir adiante do povo.']]}],
+ end:'O lugar recebe os nomes de Massá e Meribá, “prova” e “discussão”, porque o povo perguntou: “O Senhor está no meio de nós ou não?” A resposta estava correndo da rocha. O maná continuou por quarenta anos.',
+ det:'O nome maná lembra a pergunta do povo em hebraico, man hu: “o que é isto?”'},
+{place:'Colina de Refidim',x:1870,y:2190,title:'Os braços erguidos',ref:'Êxodo 17:8–16 e 18:13–27',hero:'moises',
+ intro:'Os amalequitas atacam Israel. Josué luta no vale enquanto você sobe a colina com a vara na mão. A batalha vai e volta de um jeito misterioso. O que decide quem está ganhando?',
+ npc:[['josue','Josué',-120,80,'“Escolhi os homens e vou lutar lá embaixo. Fique no alto da colina, onde todos possam ver a vara.”','Êxodo 17:9–10; a fala é imaginada'],
+      ['arao','Arão, seu irmão',110,80,'“Repare: quando as suas mãos estão erguidas, Israel vence. Quando elas baixam, Amaleque vence!”','Êxodo 17:11; a fala é imaginada'],
+      ['hur','Hur',140,15,'“Seus braços estão pesados. Vamos pôr uma pedra para você se sentar, e cada um de nós segura um braço.”','Êxodo 17:12; a fala é imaginada']],
+ heart:[0,60,'Subir a colina'],
+ steps:[{t:'arms'},
+        {t:'q',q:'Depois da vitória, Jetro, seu sogro, vê você julgando as causas do povo de manhã até a noite. Que conselho ele dá?',o:['Escolha homens capazes e divida com eles o trabalho.','Trabalhe também de madrugada.','Mande o povo embora.'],why:'Até os braços de Moisés precisaram de Arão e Hur. Ninguém carrega um povo sozinho.'}],
+ end:'Com Arão de um lado e Hur do outro, as mãos de Moisés ficaram firmes até o pôr do sol, e Josué venceu. Moisés constrói um altar e o chama “O Senhor é a minha bandeira”.',
+ det:'É aqui que Josué aparece pela primeira vez na Bíblia. Ele será o sucessor de Moisés.'},
+{place:'Monte Sinai',g:'sin',x:2230,y:1780,title:'As dez palavras',ref:'Êxodo 19:1 a 20:21',hero:'moises',
+ intro:'No terceiro mês depois da saída do Egito, o povo acampa diante do monte Sinai. Há trovões, relâmpagos, uma nuvem espessa e um som de trombeta cada vez mais forte. Deus vai falar com todos.',
+ npc:[['miriaV','Miriã',-130,70,'“Ele disse: vocês viram como os carreguei sobre asas de águia. Se guardarem a minha aliança, serão meu tesouro entre todos os povos.”','Êxodo 19:4–5; a fala é imaginada'],
+      ['levita','Guarda do limite',125,60,'“Pusemos limites em volta do monte. Ninguém pode subir nem tocar nele. Só quem Deus chamar.”','Êxodo 19:12–13'],
+      ['mae','Mulher tremendo',20,125,'“Fale você conosco, e ouviremos! Que Deus não fale direto conosco, para não morrermos.”','Êxodo 20:19']],
+ heart:[0,50,'Subir o monte'],
+ steps:[{t:'q',q:'Antes de dar qualquer mandamento, o que Deus lembra ao povo?',o:['Eu sou o Senhor, seu Deus, que o tirou do Egito, da casa da escravidão.','Vocês são muitos e fortes.','O faraó ainda pode voltar.'],why:'Primeiro vem a libertação, depois a lei.'},
+        {t:'pick',q:'Oito frases chegam ao pé do monte, mas só cinco estão entre os dez mandamentos de Êxodo 20. Marque as cinco.',ok:['Não terás outros deuses diante de mim.','Lembra-te do dia de sábado, para o santificar.','Honra teu pai e tua mãe.','Não furtarás.','Não cobiçarás a casa do teu próximo.'],no:['Amarás o teu próximo como a ti mesmo.','Nem só de pão viverá o homem.','Ajuda-te, que Deus te ajudará.'],why:'“Amarás o teu próximo” está em Levítico 19:18, e “Nem só de pão” em Deuteronômio 8:3. “Ajuda-te, que Deus te ajudará” nem está na Bíblia.'},
+        {t:'q',q:'O povo fica longe, com medo. E Moisés?',o:['Aproxima-se da nuvem escura onde Deus estava.','Fica com o povo, longe do monte.','Manda Arão no lugar dele.'],why:'Alguém precisa chegar perto e ouvir em nome de todos.'}],
+ end:'Moisés fica no monte quarenta dias e quarenta noites e recebe duas tábuas de pedra, escritas pelo dedo de Deus. Mas, lá embaixo, o povo está cansado de esperar.',
+ det:'Êxodo 34:28 chama os mandamentos de “as dez palavras”. Judeus, católicos e protestantes numeram a lista de formas um pouco diferentes, mas o texto é o mesmo.'},
+{place:'Acampamento no Sinai',g:'sin',x:2230,y:1780,title:'O bezerro de ouro',ref:'Êxodo 32 a 34',hero:'moises',
+ intro:'Você desce do monte com as duas tábuas da lei. Do acampamento sobe um barulho de cantoria. Algo muito errado aconteceu em quarenta dias. Investigue.',
+ npc:[['josue','Josué',-130,55,'“Ouço gritos de guerra no acampamento!” Mas não é canto de vitória nem de derrota: é gente festejando.','Êxodo 32:17–18'],
+      ['hebreu','Homem da festa',-50,125,'“Você demorou, e ninguém sabia o que tinha acontecido. Pedimos a Arão deuses que fossem à nossa frente, e entregamos os brincos de ouro.”','Êxodo 32:1–3'],
+      ['arao','Arão',125,75,'“Não se irrite, meu senhor. Eles me deram o ouro, eu joguei no fogo, e... saiu este bezerro!”','Êxodo 32:22–24']],
+ heart:[0,65,'Encarar o bezerro'],
+ steps:[{t:'q',q:'A explicação de Arão é estranha. O que realmente aconteceu?',o:['Arão recebeu o ouro e o moldou ele mesmo em forma de bezerro.','O bezerro saiu sozinho do fogo.','Os egípcios deixaram a estátua ali.'],why:'Êxodo 32:4 conta que ele trabalhou o ouro com um cinzel.'},
+        {t:'order',q:'Reconstrua os acontecimentos.',i:['No monte, Deus conta a Moisés o que o povo fez.','Moisés suplica, e Deus não destrói o povo.','Moisés desce, vê o bezerro e quebra as tábuas.','O bezerro é queimado e moído até virar pó.','Moisés sobe de novo e recebe novas tábuas.']},
+        {t:'q',q:'Você sobe outra vez para pedir perdão pelo povo. O que você diz a Deus?',o:['Perdoa o pecado deles; se não, risca-me do teu livro.','Castiga todos e começa outro povo comigo.','A culpa é só de Arão.'],why:'Moisés prefere perder o próprio lugar a abandonar o povo.'}],
+ end:'Deus passa diante de Moisés e proclama: “Senhor, Deus compassivo e bondoso, tardio em irar-se e cheio de amor e fidelidade.” Quando Moisés desce com as novas tábuas, seu rosto brilha tanto que ele precisa cobri-lo com um véu.',
+ det:'Foram cerca de três mil mortos naquele dia (Êxodo 32:28). Depois disso, o povo deu ofertas com tanta vontade para construir o tabernáculo que Moisés precisou mandar parar (Êxodo 36:6).'},
+{place:'Cades-Barneia',x:2120,y:780,title:'Doze espias, duas respostas',ref:'Números 13 e 14',hero:'moises',
+ intro:'O povo chega à fronteira da terra prometida. Você enviou doze homens, um de cada tribo, para espiar Canaã. Quarenta dias depois eles voltam, mas as respostas não combinam. Em quem acreditar?',
+ npc:[['espia','Espia com o cacho de uvas',-125,75,'“A terra dá mesmo leite e mel! Este cacho veio do vale de Escol. Foi preciso carregá-lo entre dois homens, numa vara.”','Números 13:23,27'],
+      ['hebreu2','Espia assustado',115,85,'“As cidades são enormes e muradas, e há gigantes lá. Perto deles, parecíamos gafanhotos!”','Números 13:28,33'],
+      ['mulher','Mulher chorando',20,130,'“Choramos a noite inteira. Já há quem queira escolher outro chefe e voltar ao Egito. Só dois espias pedem que o povo confie.”','Números 14:1–9']],
+ heart:[0,70,'Ouvir os espias'],
+ steps:[{t:'crowd',q:'Dez espalham medo, e dois confiam na promessa. Encontre os dois.',ref:'Números 13:30 e 14:6–9',hint:'Esse foi um dos dez. Os dois fiéis também viram os gigantes, mas falam da promessa de Deus.',
+         l:[['calebe','“Vamos subir agora e tomar posse da terra. Com certeza venceremos!”',1,'Calebe'],['josue','“O Senhor está conosco. Não tenham medo do povo daquela terra!”',1,'Josué'],['espia','“Não podemos atacar aquele povo. É mais forte do que nós.”'],['hebreu','“A terra é boa, mas devora os seus moradores.”'],['hur','“Vimos gigantes. Éramos como gafanhotos.”'],['hebreu2','“As cidades têm muros altos demais.”'],['oleiro','“Seria melhor ter morrido no Egito.”'],['pastor','“Vamos escolher outro chefe e voltar.”']]},
+        {t:'q',q:'O povo fala até em apedrejar os dois. Qual é a consequência de não confiar?',o:['Quarenta anos no deserto, um para cada dia da espionagem.','Voltam ao Egito como escravos.','Entram na terra no dia seguinte.'],why:'Os espias ficaram quarenta dias em Canaã. Pense nesse número.'}],
+ end:'Moisés intercede mais uma vez, e Deus perdoa, mas aquela geração não verá a terra. Dos adultos que saíram do Egito, só Calebe e Josué entrarão nela. Começa a longa caminhada de quarenta anos.',
+ det:'Os nomes dos doze espias estão em Números 13. Ali também se conta que Josué se chamava Oseias, e foi Moisés quem lhe deu o novo nome.'},
+{place:'Meribá, em Cades',x:1790,y:960,title:'As duas pancadas',ref:'Números 20:1–13 e 21:4–9',hero:'anciao',
+ intro:'Quase quarenta anos se passaram. Miriã, sua irmã, morreu e foi sepultada aqui em Cades. A água acabou de novo, e uma nova geração reclama como a antiga. Um único gesto hoje vai custar muito caro a você.',
+ npc:[['hebreu','Homem com sede',-125,75,'“Por que nos tiraram do Egito para este lugar horrível? Aqui não há figos, nem uvas, nem água para beber!”','Números 20:3–5'],
+      ['eleazar','Eleazar, filho de Arão',-30,130,'“Meu pai e o senhor se prostraram na entrada da tenda. A ordem foi clara: pegar a vara, reunir o povo e falar à rocha.”','Números 20:6–8; a fala é imaginada'],
+      ['arao','Arão',120,75,'“Estou cansado deles, irmão. E você também está. Cuidado com o que vai fazer.”','A fala é imaginada; a irritação de Moisés está em Salmos 106:32–33']],
+ heart:[0,60,'Ficar diante da rocha'],
+ steps:[{t:'q',q:'O que Deus mandou fazer com a rocha desta vez?',o:['Falar à rocha, diante do povo.','Ferir a rocha com a vara, como em Refidim.','Cavar um poço ao lado dela.'],why:'Da outra vez foi ferir. Preste atenção no que Eleazar ouviu.'},
+        {t:'q',q:'Mas Moisés está furioso. O que ele faz de verdade?',o:['Grita “Ouçam, rebeldes!” e bate na rocha duas vezes.','Fala com calma, e a água sai.','Vai embora sem fazer nada.'],why:'O título deste mistério é uma pista.'},
+        {t:'q',q:'A água sai com fartura, e todos bebem. Mas Deus fala com Moisés e Arão. Qual é a consequência?',o:['Eles não farão o povo entrar na terra prometida.','A rocha seca para sempre.','O povo escolhe outro chefe.'],why:'“Vocês não confiaram em mim para me honrar diante do povo.”'},
+        {t:'q',q:'Mais adiante o povo reclama outra vez, e surgem serpentes venenosas. O povo se arrepende, e Moisés ora. Qual é o remédio?',o:['Uma serpente de bronze numa haste: quem fosse mordido e olhasse para ela viveria.','Uma erva colhida no Egito.','Um muro em volta do acampamento.'],why:'A cura não dependia de força nem de dinheiro. Bastava olhar e confiar.'}],
+ end:'Arão morre no monte Hor, e Eleazar fica em seu lugar. Até Moisés, o grande líder, errou e sentiu o peso do erro. Mesmo assim, ele continua cuidando do povo até o fim.',
+ det:'Jesus citou a serpente de bronze numa conversa com Nicodemos: “Assim como Moisés levantou a serpente no deserto, importa que o Filho do Homem seja levantado” (João 3:14).'},
+{place:'Monte Nebo',x:2730,y:560,title:'A terra vista de longe',ref:'Deuteronômio 31 e 34',hero:'anciao',
+ intro:'Você tem cento e vinte anos. Seus olhos ainda enxergam bem, e sua força não acabou. Do outro lado do Jordão está a terra prometida. Despeça-se do povo e suba o monte pela última vez.',
+ npc:[['josue','Josué',-120,80,'“O senhor me disse diante de todo o povo: seja forte e corajoso. Mas como vou fazer isso sem o senhor?”','A ordem está em Deuteronômio 31:7; a resposta é imaginada'],
+      ['levita','Levita',110,90,'“Recebemos o livro da lei que o senhor escreveu. Vai ficar ao lado da arca da aliança.”','Deuteronômio 31:24–26'],
+      ['menino','Menino nascido no deserto',20,135,'“Eu nunca vi o Egito. Minha avó conta que o mar se abriu. É verdade que o senhor estava lá?”','Personagem imaginado para o jogo']],
+ heart:[0,55,'Subir ao topo do monte'],
+ steps:[{t:'q',q:'O povo vai seguir sem você. Qual é a promessa que você deixa a Josué?',o:['O Senhor vai à sua frente. Ele não o deixará nem o abandonará.','Você será mais forte do que eu.','Não haverá mais batalhas.'],why:'É a mesma certeza que sustentou Moisés desde a sarça: Deus vai junto.'},
+        {t:'view'},
+        {t:'q',q:'“Esta é a terra que prometi a Abraão, Isaque e Jacó. Você a viu com os seus olhos, mas não entrará nela.” O que se conta sobre a sepultura de Moisés?',o:['Ninguém sabe onde ela fica.','Fica em Jerusalém.','Fica ao lado das pirâmides.'],why:'Deuteronômio 34:6 diz que o lugar é um mistério “até hoje”.'}],
+ end:'Moisés morre ali, e Israel chora por ele trinta dias. “Nunca mais se levantou em Israel profeta como Moisés, com quem o Senhor falava face a face.” O bebê salvo das águas tinha conduzido um povo inteiro à liberdade.',
+ det:'Moisés aparece de novo nos Evangelhos: no monte da transfiguração, ele e Elias conversam com Jesus (Mateus 17:1–3).'}];
+
+/* o que Moisés vê do alto do Nebo, em Deuteronômio 34:1–3 */
+const VISTA=[['Gileade, até Dã','Ao norte, as terras altas de Gileade, até Dã, onde a terra termina.'],['Naftali, Efraim e Manassés','Depois do Jordão, as colinas verdes que seriam de Naftali, Efraim e Manassés.'],['Judá, até o mar ocidental','A oeste, as serras de Judá e, muito além, a linha do Grande Mar.'],['O Neguebe','Ao sul, a terra seca do Neguebe, perto do deserto em que você caminhou.'],['O vale de Jericó','Bem à frente, o vale de Jericó, a cidade das palmeiras. É por ali que o povo vai entrar.']];
+
+/* pergunta, certa, erradas, referência */
+const Q=[['Quem encontrou o bebê Moisés no rio?','A filha do faraó','A esposa do faraó','Uma mulher hebreia','Êxodo 2:5–6'],
+['O que significa a explicação dada ao nome Moisés?','“Eu o tirei das águas”','“Deus é forte”','“Filho do deserto”','Êxodo 2:10'],
+['Por quantos meses a mãe de Moisés o escondeu?','Três','Um','Nove','Êxodo 2:2'],
+['Quem eram os irmãos de Moisés?','Arão e Miriã','Josué e Calebe','José e Benjamim','Números 26:59'],
+['Onde Moisés escondeu o corpo do egípcio?','Na areia','No rio Nilo','Numa caverna','Êxodo 2:12'],
+['Para onde Moisés fugiu?','Midiã','Babilônia','Canaã','Êxodo 2:15'],
+['Quantas filhas tinha o sacerdote de Midiã?','Sete','Três','Doze','Êxodo 2:16'],
+['Como se chamava a esposa de Moisés?','Zípora','Raquel','Débora','Êxodo 2:21'],
+['O que havia de estranho na sarça?','Ardia sem se consumir','Dava frutos de ouro','Falava com voz de anjo sem fogo','Êxodo 3:2'],
+['Quantos anos Moisés tinha quando falou com o faraó?','Oitenta','Quarenta','Cento e vinte','Êxodo 7:7'],
+['O que o faraó deixou de dar aos hebreus para fazer tijolos?','Palha','Água','Barro','Êxodo 5:7'],
+['Qual foi a primeira praga?','Água em sangue','Rãs','Trevas','Êxodo 7:20'],
+['Qual praga durou três dias sem que ninguém saísse do lugar?','As trevas','O granizo','Os gafanhotos','Êxodo 10:22–23'],
+['Com que planta se passou o sangue nas portas?','Hissopo','Oliveira','Figueira','Êxodo 12:22'],
+['De quem eram os ossos que Moisés levou do Egito?','De José','De Jacó','De Abraão','Êxodo 13:19'],
+['O que soprou a noite toda para abrir o mar?','Um forte vento oriental','Uma tempestade de areia','Um vento do norte','Êxodo 14:21'],
+['Quem liderou as mulheres com um tamborim?','Miriã','Zípora','Joquebede','Êxodo 15:20'],
+['Que gosto tinha o maná?','De bolo de mel','De figo seco','De peixe','Êxodo 16:31'],
+['Quem segurou os braços de Moisés?','Arão e Hur','Josué e Calebe','Jetro e Gérson','Êxodo 17:12'],
+['Quantos dias Moisés ficou no monte Sinai?','Quarenta','Sete','Doze','Êxodo 24:18'],
+['O que o povo fez enquanto Moisés demorava?','Um bezerro de ouro','Uma torre','Um barco','Êxodo 32:4'],
+['Quais espias confiaram na promessa?','Josué e Calebe','Arão e Hur','Eleazar e Gérson','Números 14:6–9'],
+['Por que o povo ficou quarenta anos no deserto?','Um ano para cada dia da espionagem','Porque se perdeu no caminho','Porque esperava o faraó morrer','Números 14:34'],
+['O que Moisés ergueu numa haste para curar os mordidos?','Uma serpente de bronze','Uma tábua da lei','Um cajado de prata','Números 21:9'],
+['De que monte Moisés viu a terra prometida?','Nebo','Carmelo','Hermom','Deuteronômio 34:1'],
+['Quem sucedeu Moisés?','Josué','Arão','Calebe','Deuteronômio 34:9']];
+
+/* ---------- estado ---------- */
+const KEY='passos-de-moises-1',INI=[760,980],fresh=()=>({m:0,clues:[],step:0,err:0,bask:[],lamps:[],x:INI[0],y:INI[1],seen:-1,best:0,snd:true});
+let S=fresh(),play=false,open=false,go=null,goal=null,near=null,walk=0,face=1,moving=false,fishRun=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const cur=()=>M[S.m],step=()=>S.clues.length>2?cur()?.steps[S.step]:null,hero=()=>L[cur()?.hero||'anciao'];
+
+let ac;const beep=(...f)=>{if(!S.snd)return;try{ac??=new AudioContext();ac.resume();f.forEach((q,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.type='triangle';o.frequency.value=q;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.13,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.55)})}catch{}};
+const good=()=>beep(392,494,587),bad=()=>beep(220,196),win=()=>beep(392,494,587,784,988);
+
+/* ---------- desenho ---------- */
+const cv=$('map'),c=cv.getContext('2d');let vw=1,vh=1,z=1,cx=0,cy=0;
+const ell=(g,x,y,a,b,f)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,a,b,0,0,T);g.fill()};
+const poly=(g,f,d)=>{g.fillStyle=f;g.fill(new Path2D(d))};
+function man(g,x,y,l,o={}){ // pés em x,y
+ const k=(o.k||1)*(l.k||1),st=o.walk?Math.sin(o.walk):0;g.save();g.translate(x,y);
+ if(!o.flat)ell(g,5,0,16*k,5.5*k,'#3a1a2a44');g.scale(k*(o.f||1),k);g.translate(0,-Math.abs(st)*2);
+ if(l.c&&!o.flat){g.strokeStyle='#6b3f26';g.lineWidth=2.6;g.lineCap='round';g.beginPath();g.moveTo(15+st*2,0);g.lineTo(14,-50);g.quadraticCurveTo(14,-58,8,-56);g.stroke()}
+ ell(g,-5+st*3,-1,4,2.6,'#5a3424');ell(g,5-st*3,-1,4,2.6,'#5a3424');
+ if(l.e){g.fillStyle=l.s;g.fillRect(-7+st*3,-10,4,9);g.fillRect(3-st*3,-10,4,9);
+  poly(g,l.s,'M-10-33Q0-38 10-33L8-18H-8Z');poly(g,l.r,'M-8-22H8L11-7Q0-3-11-7Z');poly(g,'#2b102622','M3-22H8L11-7Q8-6 5-5Z');poly(g,l.m,'M-9-22H9V-19H-9Z');poly(g,l.m,'M-2-20H3L2-6H-1Z');
+  poly(g,l.m,'M-10-34Q0-39 10-34Q7-25 0-25Q-7-25-10-34Z');poly(g,'#f6cf6b','M-7-31Q0-25 7-31Q5-26 0-26Q-5-26-7-31Z');ell(g,-10-st*2,-18,2.8,2.8,l.s)}
+ else{poly(g,l.r,'M-8-34Q-13-16-13-3Q0 3 13-3Q13-16 8-34Z');poly(g,'#2b102622','M3-35L8-34Q13-16 13-3Q9-1 6 0Q8-18 3-35Z');
+  if(l.j){poly(g,l.m,'M-9-34Q0-39 9-34Q6-25 0-25Q-6-25-9-34Z');poly(g,'#2f63a8','M-6-31Q0-25 6-31Q4-27 0-27Q-4-27-6-31Z');poly(g,l.m,'M-11-18H11V-15H-11Z')}
+  else{poly(g,l.m,'M-9-34Q0-39 9-33Q12-22 11-17Q-2-10-9 0L-13-2Q-13-18-9-34Z');poly(g,'#2b10262a','M4-36L9-33Q12-22 11-17L5-13Q8-24 4-36Z')}}
+ ell(g,(l.c&&!o.flat?13:10)+st*2,l.c&&!o.flat?-25:-17,3,3,l.s);
+ if(l.v)poly(g,l.v,'M-10-42Q-10-54 0-54Q10-54 10-42Q10-33 9-30Q0-26-9-30Q-10-34-10-42Z');
+ else if(l.l||l.e)poly(g,l.h,'M-9-44Q-10-54 0-54Q10-54 9-44Q10-34 9-31L-9-31Q-10-36-9-44Z');
+ else ell(g,0,-45,9,9,l.h);
+ ell(g,1,-42.5,6.8,7.8,l.s);
+ if(l.b)poly(g,l.h,l.l?'M-6-41Q-5-38 1-39Q6-38 8-42Q9-29 1-26Q-6-30-6-41Z':'M-6-41Q-5-38 1-39Q6-38 8-42Q8-33 1-32Q-5-33-6-41Z');
+ if(!l.v)poly(g,l.h,l.e||l.j?'M-9-38Q-11-55 1-54Q11-54 10-38L7.5-38V-47H-5.5V-38Z':'M-8-43Q-8-54 1-53Q9-53 9-44Q6-49 1-50Q-4-49-6-43Z');
+ if(l.n){poly(g,'#e0a92e','M-12-31L-10-47Q0-58 11-47L13-31H7L7-46Q0-50-5-46L-6-31Z');g.strokeStyle='#2f63a8';g.lineWidth=1.5;g.beginPath();for(const i of[0,4,8]){g.moveTo(-11.4,-33-i);g.lineTo(-6,-34-i);g.moveTo(12.4,-33-i);g.lineTo(7.4,-34-i)}g.moveTo(-5,-52);g.lineTo(7,-52);g.stroke();poly(g,'#1d1620','M-.5-35H3L2.4-28H.2Z');ell(g,1,-51,2,3,'#a63d2f')}
+ if(l.j){g.strokeStyle='#e0a92e';g.lineWidth=2;g.beginPath();g.moveTo(-8,-49);g.quadraticCurveTo(1,-51,9,-49);g.stroke()}
+ ell(g,-1.4,-43,1.1,1.5,'#1c1620');ell(g,4.2,-43,1.1,1.5,'#1c1620');
+ g.strokeStyle='#1c1620';g.lineWidth=.8;g.beginPath();g.moveTo(-3,-45.8);g.lineTo(-.4,-46);g.moveTo(3,-46);g.lineTo(5.6,-45.6);if(l.e||l.j){g.moveTo(-2,-42.4);g.lineTo(-4.6,-42);g.moveTo(5,-42.4);g.lineTo(7.2,-42)}g.stroke();
+ if(!l.l||!l.b){g.strokeStyle='#7a2f35';g.beginPath();g.arc(1.4,-38.6,1.9,.3,2.8);g.stroke()}
+ g.restore()}
+const face2=(el,l)=>{el.width=el.height=168;const g=el.getContext('2d');man(g,84,252,l,{k:4.1/(l.k||1),flat:1})};
+
+/* ---------- geografia: Egito a oeste, Sinai no meio, Midiã e Canaã a leste ---------- */
+const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(77);
+const nx=y=>400+44*Math.sin(y/190)+(y-900)*-.02,sx=y=>1500+30*Math.sin(y/160)+(y-900)*.04,ax=y=>2470+20*Math.sin(y/120),jx=y=>2470+22*Math.sin(y/50);
+const SEA0=900,AQ0=2020,CRUZ=1330,VAO=46,canaa={x:2350,y:420,a:165,b:235},dead={x:2480,y:770,a:58,b:150};
+let aberto=false; // o mar só se abre durante a travessia
+const costa=x=>150+26*Math.sin(x/170)+14*Math.sin(x/61);
+const inE=(e,x,y,p=0)=>((x-e.x)/(e.a+p))**2+((y-e.y)/(e.b+p))**2<1;
+const larg=y=>110*Math.min(1,Math.sqrt(Math.max(0,(y-SEA0)/110))),noMar=(x,y,p)=>y>SEA0-p&&Math.abs(x-sx(y))<larg(Math.max(y,SEA0+1))+p;
+const water=(x,y,p=0)=>x<2240&&y<costa(x)+p||Math.abs(x-nx(y))<36+p||noMar(x,y,p)&&!(aberto&&Math.abs(y-CRUZ)<VAO-p)||y>AQ0-p&&Math.abs(x-ax(y))<60*Math.min(1,(y-AQ0+p+20)/90)+p||inE(dead,x,y,p)||y>190&&y<640&&Math.abs(x-jx(y))<14+p;
+const road=[[530,870,760,960],[760,960,1120,1000],[760,960,780,1420],[780,1420,1240,1380],[1120,1000,1250,1360],[920,620,1120,1000],[920,620,1300,430],[1300,430,1740,520],[1740,520,2120,860],[2120,860,1790,1050],[1790,1050,1760,1330],[1760,1330,1870,1900],[1870,1900,1870,2270],[1870,1900,2230,1880],[2230,1880,2430,1730],[2430,1730,2660,1850],[2430,1730,2560,1400],[2560,1400,2330,1120],[2330,1120,2120,860],[1790,1050,2330,1120],[2330,1120,2620,1000],[2620,1000,2730,650]];
+const onRoad=(x,y,p)=>road.some(([a,b,d,e])=>{const l=(d-a)**2+(e-b)**2,t=Math.max(0,Math.min(1,((x-a)*(d-a)+(y-b)*(e-b))/l));return Math.hypot(x-a-t*(d-a),y-b-t*(e-b))<p});
+const roadP=new Path2D();for(const[a,b,d,e]of road){roadP.moveTo(a,b);roadP.lineTo(d,e)}
+const faixa=(f,a,b,s=12)=>{const p=new Path2D();p.moveTo(f(a),a);for(let y=a;y<=b;y+=s)p.lineTo(f(y),y);return p};
+const nilo=faixa(nx,120,H+20),jordao=faixa(jx,190,660),aqaba=faixa(ax,AQ0+30,H+60);
+const mar=(p=0)=>{const q=new Path2D(),E=[],D=[];for(let y=SEA0;y<=H+20;y+=10){const w=larg(y)+p;E.push([sx(y)-w,y-(y==SEA0?p:0)]);D.unshift([sx(y)+w,y-(y==SEA0?p:0)])}[...E,...D].forEach(([x,y],i)=>i?q.lineTo(x,y):q.moveTo(x,y));q.closePath();return q},mar0=mar(),mar1=mar(16),mar2=mar(-26);
+const norte=(p=0)=>{const q=new Path2D();q.moveTo(0,-60);for(let x=0;x<=2240;x+=14)q.lineTo(x,costa(x)+p);q.quadraticCurveTo(2290,60,2300,-60);q.closePath();return q},norte0=norte(),norte1=norte(18),norte2=norte(-26);
+
+/* objetos: k tipo, s tamanho; on: quando aparece */
+const O=[],solid=[];
+const add=(k,x,y,s=1,e={})=>{O.push({k,x,y,s,...e})};
+const caixa=(x,y,w,h)=>solid.push([x-w/2,y-h,x+w/2,y+5]);
+const house=(x,y,w=92,h=62,e={})=>{add('house',x,y,1,{w,h,...e});solid.push([x-w/2-9,y-34,x+w/2+9,y+5])};
+const fig=(x,y,l,on,f=1)=>add('fig',x,y,1,{l,on,f});
+const em=(...m)=>()=>m.includes(S.m),feito=i=>S.lamps.length>i;
+// Nilo: juncos, cesto, barcos, pirâmides na outra margem
+for(let i=0;i<46;i++){const y=230+i*46+rnd()*20;add('reed',nx(y)+(rnd()<.35?-46:44)+rnd()*8,y,.8+rnd()*.5)}
+for(let i=0;i<9;i++)add('reed',482+i*9+rnd()*6,886+(i%4)*9-i*2,1.1);
+add('cesto',490,912,1,{on:em(0)});add('boat',nx(620),620,.8,{sail:1});add('boat',nx(1560),1560,.8,{sail:1});
+add('pyr',160,560,1.15);add('pyr',250,660,.8);add('pyr',110,760,.62);add('esf',250,830,1);
+for(const[x,y]of[[700,820],[560,1130],[640,660],[560,1700],[600,1960],[540,2200],[530,520],[610,420]]){add('palm',x,y,1.1);solid.push([x-6,y-6,x+6,y+2])}
+// canteiro de obras
+add('muro',920,490,1);caixa(920,490,230,46);add('tijolos',1080,500);caixa(1080,500,64,24);add('tijolos',760,560);caixa(760,560,64,24);add('barro',1060,640);
+for(const[x,y,l]of[[1010,660,'oleiro'],[1115,640,'hebreu2'],[735,610,'hebreu'],[1140,540,'feitor']])fig(x,y,l,()=>S.m<7,x>920?-1:1);
+// palácio
+add('palacio',780,1250);caixa(780,1250,330,80);for(const x of[590,970]){add('obelisco',x,1290);caixa(x,1290,26,16)}
+for(const[x,y]of[[640,1290],[920,1290]])fig(x,y,'soldado',()=>S.m<8,x>780?-1:1);add('tijolos',1010,1440);caixa(1010,1440,64,24);
+// Gósen
+house(1120,890,126,74,{big:1});house(960,850);house(1270,870,84,58);house(1040,760,84,56);house(1220,750,80,54);house(960,1090,84,56);house(1290,1040,80,54);
+for(const[a,b]of[[1180,1130],[1210,1150],[1155,1160],[870,1000],[900,1020]])add('sheep',a,b,1);
+// mar Vermelho: acampamento e carros do faraó
+add('tenda',1190,1230,.9,{on:em(7)});add('tenda',1290,1210,1,{on:em(7)});
+for(const[a,b,l]of[[1180,1440,'mulher'],[1215,1465,'hebreu'],[1330,1455,'mae'],[1365,1470,'hebreu2'],[1290,1480,'oleiro']])fig(a,b,l,()=>S.m==7&&S.step<3);
+for(const[a,b,l]of[[1790,1270,'mulher'],[1830,1290,'hebreu'],[1800,1400,'mae'],[1840,1385,'hebreu2'],[1775,1440,'oleiro']])fig(a,b,l,()=>S.m==7&&S.step>1,-1);
+for(const[a,b]of[[1000,1270],[1060,1240],[1020,1340]])add('carro',a,b,1,{on:em(7)});
+add('coluna',1120,1330,1,{on:em(7)});
+// deserto: Mara, Refidim, colina
+add('poca',1740,1560);add('palm',1700,1545);add('palm',1795,1530);
+add('boulder',1870,1790,1.1);caixa(1870,1790,76,26);for(const[x,y]of[[2000,1730],[2040,1760]])add('tenda',x,y,.9,{on:()=>S.m==8});
+add('colina',1870,2150,1);caixa(1870,2150,250,60);
+for(const[a,b,l,f]of[[1745,2345,'pastor',1],[1785,2360,'hebreu',-1],[1825,2340,'hebreu2',-1],[2040,2290,'pastor',1],[2075,2310,'oleiro',-1]])fig(a,b,l,em(9),f);
+// Sinai
+add('sinai',2230,1700,1);caixa(2230,1700,330,150);add('limite',2230,1745,1,{on:em(10)});
+for(const[a,b]of[[2030,1870],[2060,1960],[2380,1960],[2330,2010],[2130,2030]])add('tenda',a,b,1,{on:em(10,11)});
+add('bezerro',2230,1800,1,{on:()=>S.m==11&&S.step<2});for(const[a,b,l,f]of[[2160,1985,'mulher',1],[2260,1975,'oleiro',-1],[2300,1950,'mae',-1]])fig(a,b,l,em(11),f);
+// Horebe: sarça
+add('monte',2560,1235,1);caixa(2560,1235,260,90);add('sarca',2560,1310,1);caixa(2560,1310,40,14);
+for(const[a,b]of[[2660,1420],[2690,1440],[2640,1455],[2460,1440],[2430,1460]])add('sheep',a,b,1,{on:()=>S.m<5});
+// Midiã
+add('well',2660,1780,1);solid.push([2632,1758,2688,1786]);for(let i=0;i<6;i++)add('cocho',2570+i*36,1940+(i%2)*9);
+for(const[x,y]of[[2820,1740],[2780,1660],[2860,1860]]){add('tenda',x,y,1.1);caixa(x,y,80,24)}
+for(const[a,b]of[[2580,1985],[2620,2000],[2680,1990],[2730,2000],[2760,1965]])add('sheep',a,b,1);
+for(const[a,b,l]of[[2540,1880,'irma'],[2790,1900,'mae'],[2500,1910,'mulher']])fig(a,b,l,em(2));
+for(const[x,y]of[[2580,1690],[2760,1560],[2900,1960]]){add('palm',x,y,1.1);solid.push([x-6,y-6,x+6,y+2])}
+// Cades, Meribá
+for(const[x,y]of[[1980,750],[2260,740],[2040,660],[2200,650],[2290,960]]){add('tenda',x,y,1,{on:()=>S.m>=12&&S.m<14})}
+add('uvas',1960,905,1,{on:em(12)});add('boulder',1790,925,1.25);caixa(1790,925,86,28);
+add('serpente',1900,1140,1,{on:()=>S.m==13&&S.step>2||S.m>13});
+// Canaã, Jericó e Nebo
+house(2330,520,84,56);house(2400,450,70,50);house(2270,420,80,54);house(2390,330,74,50);for(const[x,y]of[[2420,560],[2350,600],[2300,560],[2440,620],[2370,250]])add('palm',x,y);
+add('monte',2730,500,1.05,{verde:1});caixa(2730,500,270,90);for(const[x,y]of[[2850,760],[2800,840],[2600,720]])add('tenda',x,y,1,{on:em(14)});
+
+const busy=(x,y,p)=>solid.some(([a,b,d,e])=>x>a-p&&x<d+p&&y>b-p&&y<e+p)||M.some(m=>Math.abs(x-m.x)<265&&y>m.y-130&&y<m.y+290);
+const fertil=(x,y)=>x<1330&&y<1250||x<640||x>2200&&x<2460&&y<700;
+for(let i=0;i<1250;i++){const x=20+rnd()*(W-40),y=40+rnd()*(H-60);if(water(x,y,26)||onRoad(x,y,46)||busy(x,y,45)||Math.abs(y-CRUZ)<70&&x>1300&&x<1800)continue;const r=rnd(),s=.8+rnd()*.5,v=fertil(x,y);
+ if(i<430){const k=v?(r<.4?'palm':r<.65?'olive':r<.8?'syc':'rock'):(r<.1?'palm':r<.3?'acacia':'rock');if(O.some(o=>Math.hypot(o.x-x,o.y-y)<(k=='syc'?95:62)))continue;add(k,x,y,k=='syc'?.8:k=='rock'&&!v?s*1.3:s);if(k!='rock')solid.push([x-6,y-6,x+6,y+2])}
+ else add(v?(r<.6?'grass':'flor'):(r<.45?'dry':'peb'),x,y,s,{c:['#c4304f','#fff3e0','#3f6fc0'][i%3]})}
+O.sort((a,b)=>a.y-b.y);
+
+const D={
+house(g,o,t){const w=o.w/2,h=o.h;poly(g,'#3a1a2a33',`M${w} 0l34 -8V${-h+12}L${w} ${-h}z`);g.fillStyle=o.big?'#f4dcb0':'#ecc998';g.fillRect(-w,-h*.72,w*2,h*.72);g.fillStyle='#8a553033';g.fillRect(w*.45,-h*.72,w*.55,h*.72);
+ g.fillStyle='#fbeccb';g.fillRect(-w-4,-h*1.35,w*2+8,h*.63);g.fillStyle='#e3bd87';g.fillRect(-w+3,-h*1.25,w*2-6,h*.46);g.fillStyle='#d2a56d';g.fillRect(-w+3,-h*1.25,w*2-6,5);
+ g.fillStyle='#5c2f2a';g.beginPath();g.moveTo(-9,0);g.lineTo(-9,-22);g.arc(0,-22,9,Math.PI,0);g.lineTo(9,0);g.fill();
+ g.fillStyle='#6b3a30';g.fillRect(-w+12,-h*.5,11,12);g.fillRect(w-23,-h*.5,11,12);
+ if(o.big){g.fillStyle='#2f63a8';g.fillRect(-26,-h*.72,52,7);g.fillStyle='#fff3dc';for(let i=-26;i<26;i+=13)g.fillRect(i,-h*.72,6,7)}
+ if(o.x==1120&&(S.m==6&&S.step>0||S.m==7)){g.fillStyle='#9c1f2e';g.fillRect(-12,-33,24,4);g.fillRect(-12,-30,3,30);g.fillRect(9,-30,3,30)}},
+well(g){ell(g,6,2,34,12,'#3a1a2a44');g.fillStyle='#b9a58c';g.fillRect(-28,-20,56,20);ell(g,0,0,28,9,'#b9a58c');g.fillStyle='#8d7961';for(let i=-22;i<26;i+=14)g.fillRect(i,-13,2,13);ell(g,0,-20,28,10,'#ddcbae');ell(g,0,-20,19,6.5,'#1f5a78');g.fillStyle='#6b3a26';g.fillRect(-26,-58,4,38);g.fillRect(22,-58,4,38);g.fillRect(-30,-61,60,5);g.fillRect(-1,-56,2,28);poly(g,'#8a4f33','M-6-30H6L4-20H-4Z')},
+olive(g){ell(g,8,0,26,8,'#3a1a2a33');poly(g,'#6b4a35','M-5 0Q-2-14-9-28H-2L1-20L6-29H11Q3-14 6 0Z');ell(g,0,-38,26,19,'#5c7a45');ell(g,-5,-44,20,14,'#7f9c58');ell(g,-10,-49,10,6,'#a3b972')},
+syc(g,o,t){ell(g,12,0,46,13,'#3a1a2a38');poly(g,'#7a5138','M-11 0Q-6-26-24-48L-15-50L-1-34L10-54L19-50Q5-26 11 0Z');ell(g,-26,-64,30,22,'#3f7046');ell(g,26,-62,30,22,'#386440');ell(g,0,-80,36,26,'#4f8751');ell(g,-10,-88,22,14,'#74a862');for(let i=0;i<7;i++)ell(g,-38+i*13,-56-(i*17%30),3,3,'#d0883c')},
+cyp(g){ell(g,6,0,12,5,'#3a1a2a33');poly(g,'#3d6243','M0-76Q15-34 9-3Q0 2-9-3Q-15-34 0-76Z');poly(g,'#5b8353','M0-76Q-1-34-4-1L-9-3Q-15-34 0-76Z')},
+palm(g){ell(g,10,0,26,7,'#3a1a2a33');poly(g,'#96673e','M-5 0Q-7-34 3-66L9-65Q2-34 6 0Z');for(const a of[-2.9,-2.3,-1.6,-.9,-.3,.2,2.95]){g.save();g.translate(6,-66);g.rotate(a);poly(g,a<-1.6||a>2?'#6f9a4c':'#4d7a3f','M0-2Q22-14 42 6Q20 0 0 4Z');g.restore()}ell(g,3,-61,4,5,'#a0522d');ell(g,10,-60,4,5,'#a0522d')},
+rock(g){ell(g,5,0,18,5,'#3a1a2a33');poly(g,'#c4a888','M-16 1L-12-12L-1-18L11-12L16 1Z');poly(g,'#9b8069','M1-18L11-12L16 1H4Z')},
+grass(g){g.strokeStyle='#6f8b3c';g.lineWidth=2;g.beginPath();for(const i of[-5,0,5]){g.moveTo(i*.5,0);g.quadraticCurveTo(i*.6,-6,i,-10)}g.stroke()},
+dry(g){g.strokeStyle='#a8814a';g.lineWidth=2;g.beginPath();for(const i of[-6,-1,5]){g.moveTo(i*.5,0);g.lineTo(i,-9)}g.stroke()},
+flor(g,o){g.strokeStyle='#6f8b3c';g.lineWidth=1.6;g.beginPath();g.moveTo(-4,0);g.lineTo(-5,-7);g.moveTo(4,1);g.lineTo(5,-5);g.stroke();ell(g,-5,-9,3.4,3,o.c);ell(g,5,-7,3.4,3,o.c)},
+peb(g){ell(g,-4,0,5,3,'#c9a16b');ell(g,6,3,3.4,2.2,'#b98f5c')},
+sheep(g,o,t){ell(g,3,0,15,4,'#3a1a2a33');g.fillStyle='#4a322c';g.fillRect(-8,-7,3,7);g.fillRect(5,-7,3,7);ell(g,0,-13,14,9,'#fff6e6');ell(g,4,-10,9,6,'#e9d6bf');const d=rm?0:Math.max(0,Math.sin(t+o.x))*4;ell(g,-14,-15+d,5,5.5,'#4a322c')},
+boat(g,o,t){g.translate(0,rm?0:Math.sin(t*1.4+o.x)*2);ell(g,0,4,48,9,'#0d4e6e66');if(o.sail){poly(g,'#fff3dc','M2-78Q38-46 32-16H2Z');poly(g,'#e6c8a2','M2-78Q16-46 10-16H2Z')}g.fillStyle='#5a2a22';if(o.sail)g.fillRect(-1,-82,4,72);poly(g,'#8e4d33','M-46-16Q0-4 46-16Q38 5 22 6H-22Q-38 5-46-16Z');poly(g,'#5e2f26','M-42-7Q0 4 42-7Q34 5 22 6H-22Q-36 5-42-7Z');poly(g,'#c78252','M-46-16Q0-4 46-16L44-12Q0 0-44-12Z')},
+fig(g,o){man(g,0,0,L[o.l],{k:.95,f:o.f})},
+reed(g,o,t){const b=rm?0:Math.sin(t*1.3+o.x)*2;g.lineCap='round';g.lineWidth=2.4;[['#4d7a3f',-7,-26],['#6f9a4c',-3,-36],['#4d7a3f',1,-30],['#86ad58',6,-38],['#5f8c47',10,-24]].forEach(([f,x,y])=>{g.strokeStyle=f;g.beginPath();g.moveTo(x*.6,2);g.quadraticCurveTo(x*.7,y*.5,x+b,y);g.stroke()});ell(g,-3+b,-38,2.2,5,'#8a5a30');ell(g,6+b,-40,2.2,5,'#8a5a30')},
+cesto(g,o,t){if(S.step>1&&S.clues.length>2)return;g.translate(0,rm?0:Math.sin(t*1.6)*1.6);ell(g,0,3,26,7,'#0d4e6e66');poly(g,'#8a5a30','M-24-10Q0-4 24-10Q20 6 0 6Q-20 6-24-10Z');ell(g,0,-10,24,8,'#5c3a20');ell(g,2,-12,17,6,'#fff3dc');ell(g,-10,-14,6,6,'#b87a4e');g.strokeStyle='#c48b4f';g.lineWidth=2;g.stroke(new Path2D('M-21-3Q0 4 21-3M-12-5L-10 4M0-3V6M12-5L10 4'))},
+pyr(g){poly(g,'#e6c07a','M-120 0L0-150L40 0Z');poly(g,'#b98a4c','M0-150L120-6L40 0Z');g.strokeStyle='#a8783c55';g.lineWidth=2;g.beginPath();for(let i=1;i<7;i++){const t=i/7;g.moveTo(-120*t,-150*(1-t));g.lineTo(40*t,-150*(1-t));g.lineTo(120*t,-150+144*t)}g.stroke();poly(g,'#fff3dc','M-17-129L0-150L17-130L6-128Z')},
+esf(g){ell(g,6,2,66,9,'#3a1a2a33');poly(g,'#d9ae72','M-60 0V-20Q-50-38-10-34L26-30V0Z');poly(g,'#e6c07a','M20 0L16-44L24-66Q38-76 52-66L60-44L56 0Z');poly(g,'#b98a4c','M52-66L60-44L56 0H44L48-50Z');ell(g,38,-50,11,13,'#eccb8c');poly(g,'#d9ae72','M44-8H88V0H30Z');ell(g,34,-52,1.6,1.8,'#5c3a20');ell(g,42,-52,1.6,1.8,'#5c3a20')},
+muro(g){g.fillStyle='#b98a5c';g.fillRect(-115,-84,230,86);for(let j=0;j<7;j++)for(let i=0;i<10;i++){if(j>4&&i+j>11)continue;g.fillStyle=(i+j)%3?'#d2a56d':'#c4945c';g.fillRect(-113+i*23-(j%2)*6,-10-j*12,21,10)}g.fillStyle='#eec98b';g.fillRect(28,-88,90,26);g.fillStyle='#7a5138';g.fillRect(44,-104,4,106);g.fillRect(104,-104,4,106);g.fillRect(36,-62,80,4);g.fillRect(36,-92,80,4)},
+tijolos(g){ell(g,6,2,38,8,'#3a1a2a33');for(let j=0;j<4;j++)for(let i=0;i<4-(j>2);i++){g.fillStyle=(i+j)%2?'#d2a56d':'#b98554';g.fillRect(-32+i*16+(j>2?8:0),-10-j*9,15,8)}},
+barro(g){ell(g,0,0,64,24,'#8a5a3a');ell(g,3,3,54,18,'#a66f48');g.strokeStyle='#e2bf68';g.lineWidth=2;g.beginPath();for(let i=0;i<9;i++){g.moveTo(-40+i*9,-6+(i*7%14));g.lineTo(-32+i*9,-9+(i*5%14))}g.stroke()},
+palacio(g){poly(g,'#3a1a2a33','M170 6l44-16V-110L170-130z');g.fillStyle='#e6c890';g.fillRect(-170,-140,340,146);g.fillStyle='#f6e2b4';g.fillRect(-178,-156,356,20);g.fillStyle='#2f63a8';for(let i=-170;i<170;i+=20)g.fillRect(i,-151,10,10);
+ for(const s of[-1,1]){poly(g,'#f3d9a2',`M${s*60} 6L${s*68}-196H${s*150}L${s*164} 6Z`);g.fillStyle='#fdf0cc';g.fillRect(s<0?-156:62,-206,94,14);for(const[y,f]of[[-170,'#a63d2f'],[-110,'#2f63a8'],[-50,'#0b7d78']]){g.fillStyle=f;g.fillRect(s*112-28,y,56,6)}man(g,s*112,-62,L.farao,{k:.85,f:s,flat:1})}
+ g.fillStyle='#3a2230';g.fillRect(-34,-104,68,110);g.fillStyle='#e0a92e';g.fillRect(-46,-118,92,14);ell(g,0,-111,10,8,'#a63d2f');for(const x of[-52,40]){g.fillStyle='#fdf0cc';g.fillRect(x,-104,13,110);poly(g,'#0b7d78',`M${x-4}-104H${x+17}L${x+12}-90H${x+1}Z`)}},
+obelisco(g){ell(g,8,0,18,5,'#3a1a2a33');poly(g,'#e9cf9a','M-10 0L-7-120L0-136L7-120L10 0Z');poly(g,'#b98a4c','M0-136L7-120L10 0H2Z');poly(g,'#e0a92e','M-7-120L0-136L7-120Z');g.fillStyle='#8a5a30';for(let i=0;i<7;i++)g.fillRect(-4,-108+i*14,5,i%2?3:7)},
+tenda(g){ell(g,6,2,54,10,'#3a1a2a33');poly(g,'#7b5340','M-50 0L-34-44Q0-60 34-46L52 0Z');poly(g,'#a8765a','M-50 0L-34-44Q-14-54 0-54L-10 0Z');poly(g,'#3a2230','M-12 0L2-44L22 0Z');g.strokeStyle='#e8cda0';g.lineWidth=2;g.beginPath();g.moveTo(-34,-44);g.lineTo(-64,2);g.moveTo(34,-46);g.lineTo(66,2);g.stroke()},
+carro(g,o,t){ell(g,0,2,50,8,'#3a1a2a33');g.translate(rm?0:Math.sin(t*3+o.y)*2,0);poly(g,'#6b4030','M8-4V-26Q12-40 30-40Q46-40 50-28L56-50L64-48L60-28Q58-16 50-14V-2H44V-14H20V-2H14Z');g.fillStyle='#a63d2f';g.fillRect(14,-32,30,4);poly(g,'#e0a92e','M-40-8L-36-30H-14Q-18-16-12-8Z');man(g,-26,-8,L.soldado,{k:.9,flat:1});g.strokeStyle='#5c3a20';g.lineWidth=3;g.beginPath();g.arc(-26,-10,11,0,T);g.moveTo(-37,-10);g.lineTo(-15,-10);g.moveTo(-26,-21);g.lineTo(-26,1);g.moveTo(-14,-14);g.lineTo(16,-24);g.stroke()},
+coluna(g,o,t){for(let i=0;i<9;i++){const s=rm?0:Math.sin(t+i*1.7)*6;ell(g,s,-i*26,34-(i%3)*4,20,i%2?'#ffffffcc':'#f0e3ccd0')}ell(g,0,-90,16,90,'#ffd36a66')},
+poca(g){ell(g,0,0,74,26,'#e2c48d');ell(g,0,0,64,20,'#6fa8a0');ell(g,4,3,46,12,'#4c8f92');g.fillStyle='#7a5138';g.fillRect(-20,-3,34,4)},
+boulder(g,o){ell(g,8,2,48,11,'#3a1a2a33');poly(g,'#c99a6c','M-44 2L-38-34L-18-58L12-62L36-40L44 2Z');poly(g,'#96694a','M12-62L36-40L44 2H14L22-30Z');poly(g,'#e2bd8c','M-38-34L-18-58L12-62L4-46L-20-38Z');const molha=o.x<1830?S.m==13&&S.step>1||S.m>13:S.m==8&&S.step>2||S.m>8;if(molha){poly(g,'#5fc0cf','M-8-40Q-2-44 4-40Q2-18 14 0Q0 8-16 0Q-6-20-8-40Z');ell(g,0,4,40,9,'#5fc0cf');ell(g,2,4,24,5,'#c9f0ee')}},
+colina(g){ell(g,8,0,170,24,'#3a1a2a33');poly(g,'#cf9f6c','M-160 4Q-120-60-50-78L50-80Q120-56 160 4Z');poly(g,'#a9764d','M50-80Q120-56 160 4H70Q90-40 50-80Z');poly(g,'#e6bf8c','M-50-78L50-80L36-66L-40-64Z');poly(g,'#8d7961','M-16-66V-80H16V-66Z')},
+sinai(g,o,t){ell(g,10,0,230,32,'#3a1a2a33');poly(g,'#b5734f','M-215 4L-150-110L-110-96L-50-210L-10-190L20-262L70-170L110-180L150-80L180-70L220 4Z');poly(g,'#844a3a','M20-262L70-170L110-180L150-80L180-70L220 4H60L90-90L40-140Z');poly(g,'#d59a6c','M-150-110L-110-96L-50-210L-10-190L20-262L10-150L-40-100L-70 4H-120Z');
+ if(S.m==10){for(let i=0;i<11;i++){const s=rm?0:Math.sin(t*.8+i)*8;ell(g,-110+i*25+s,-230-(i%3)*18,46,24,i%2?'#4a4560ee':'#625c7aee')}ell(g,20,-232,40,20,'#ffb84daa');if(rm||Math.sin(t*2.3)>.55){g.strokeStyle='#fff3a8';g.lineWidth=4;g.stroke(new Path2D('M-50-220L-66-180L-46-176L-70-130M84-220L72-186L92-182L80-146'))}}},
+limite(g){g.fillStyle='#8d7961';for(let i=-8;i<9;i++){if(!i)continue;ell(g,i*25,14-i*i*.28,9,6,'#8d7961');ell(g,i*25-1,12-i*i*.28,7,4,'#b9a58c')}},
+bezerro(g,o,t){ell(g,0,2,44,10,'#3a1a2a44');g.fillStyle='#b9a58c';g.fillRect(-36,-18,72,20);g.fillStyle='#ddcbae';g.fillRect(-40,-24,80,8);const G='#f0bf4c',E='#c48a22';g.fillStyle=E;for(const x of[-22,-14,10,18])g.fillRect(x,-42,6,18);poly(g,G,'M-28-42Q-30-62-8-60L18-62L24-76L40-74L44-62L32-56L26-40H-24Z');poly(g,E,'M-24-44Q0-36 26-44L26-40H-24Z');g.strokeStyle=E;g.lineWidth=3;g.beginPath();g.moveTo(28,-76);g.quadraticCurveTo(24,-88,32,-90);g.moveTo(36,-75);g.quadraticCurveTo(44,-84,40,-91);g.moveTo(-28,-56);g.quadraticCurveTo(-38,-50,-34,-34);g.stroke();ell(g,34,-69,1.8,1.8,'#5c3a20');ell(g,rm?-10:-10+Math.sin(t)*6,-56,8,2,'#fff6c9')},
+monte(g,o){ell(g,10,0,160,22,'#3a1a2a33');const[a,b,d]=o.verde?['#b59a66','#8a7550','#cdb784']:['#bd8259','#8f573f','#d9a577'];poly(g,a,'M-150 4L-100-80L-60-70L0-158L50-100L90-106L150 4Z');poly(g,b,'M0-158L50-100L90-106L150 4H40L60-60Z');poly(g,d,'M-100-80L-60-70L0-158L-10-80L-50-40L-70 4H-110Z')},
+sarca(g,o,t){ell(g,4,0,40,9,'#3a1a2a33');const on=S.m==3||S.m<3;if(on){ell(g,0,-30,62,48,'#ffd36a33');for(let i=0;i<7;i++){const a=-30+i*10,h=58+(i%3)*16+(rm?0:Math.sin(t*7+i*2)*8);poly(g,i%2?'#f58a1f':'#ffb433',`M${a-11}-8Q${a-12}${-h*.5} ${a}${-h}Q${a+12}${-h*.5} ${a+11}-8Z`)}}
+ poly(g,'#6b4a35','M-4 2Q-4-16-22-34L-18-36L-2-20L2-44H6L4-18L22-34L25-30Q8-14 6 2Z');for(const[x,y,a]of[[-22,-36,15],[22,-35,15],[2,-48,17],[-10,-26,11],[14,-22,11]])ell(g,x,y,a,a*.72,x%4?'#4f8751':'#6f9a4c');if(on)for(let i=0;i<4;i++){const h=34+(rm?0:Math.sin(t*9+i)*6);poly(g,'#ffe89a',`M${-20+i*13}-10Q${-21+i*13}${-h*.5} ${-15+i*13}${-h}Q${-9+i*13}${-h*.5} ${-10+i*13}-10Z`)}},
+cocho(g){ell(g,2,1,17,5,'#3a1a2a33');g.fillStyle='#9c876c';g.fillRect(-16,-13,32,13);g.fillStyle='#cbb79c';g.fillRect(-16,-16,32,6);g.fillStyle=S.m>2||S.m==2&&S.step>1?'#4fb0bd':'#6b5a48';g.fillRect(-13,-15,26,4)},
+uvas(g){ell(g,0,1,52,8,'#3a1a2a33');man(g,-44,0,L.espia,{k:.95});man(g,44,0,L.oleiro,{k:.95,f:-1});g.fillStyle='#7a5138';g.fillRect(-50,-35,100,4);for(let j=0;j<5;j++)for(let i=0;i<5-j;i++)ell(g,-14+i*7+j*3.5,-27+j*6,4.4,4.4,(i+j)%2?'#5b2a6e':'#7d3f98');poly(g,'#4f8751','M-4-31L-14-37L-2-38L6-42L8-34Z')},
+serpente(g){ell(g,4,0,14,4,'#3a1a2a33');g.fillStyle='#6b4030';g.fillRect(-3,-96,6,96);g.fillRect(-20,-84,40,5);g.strokeStyle='#c98a2b';g.lineWidth=6;g.lineCap='round';g.stroke(new Path2D('M-8-30Q14-36 8-46Q-14-50-8-60Q14-66 8-76Q-8-84 2-98Q10-106 16-98'));ell(g,18,-97,6,4.5,'#e0a92e');ell(g,20,-98,1.2,1.2,'#2b1026')},
+acacia(g){ell(g,8,0,36,8,'#3a1a2a33');poly(g,'#7a5138','M-4 0Q0-20-16-44L-11-46L2-26L14-48L19-45Q6-20 6 0Z');ell(g,0,-50,40,10,'#6a7f42');ell(g,-8,-56,30,8,'#8fa257')}};
+
+const itens={straw(g){ell(g,3,0,16,5,'#3a1a2a44');g.lineCap='round';g.lineWidth=2.6;for(let i=0;i<9;i++){g.strokeStyle=i%2?'#e2bf68':'#f6dd94';g.beginPath();g.moveTo(-10+i*2.5,0);g.lineTo(-16+i*4,-26);g.stroke()}g.fillStyle='#a8672f';g.fillRect(-9,-13,18,4)},
+mana(g){ell(g,0,0,22,8,'#ffffff88');for(let i=0;i<9;i++)ell(g,Math.cos(i*2.4)*(4+i*1.5),Math.sin(i*2.4)*(2+i*.5)-2,3.4,2.8,i%3?'#fffdf4':'#f3e3b5')},
+mound(g){ell(g,0,2,34,11,'#b98a4c');ell(g,-3,-3,26,9,'#d9b06f');g.strokeStyle='#9a6d38';g.lineWidth=2;g.stroke(new Path2D('M-18-4Q-8-9 2-5M-6 1Q6-3 16 0'))},boulder(g,o){D.boulder(g,{x:0})}};
+
+/* quem aparece: lugares com mais de um mistério (campo g) mostram só o grupo da vez */
+const npcs=()=>{const r=[];M.forEach((m,i)=>{if(m.g){const q=M.map((a,k)=>a.g==m.g?k:-1).filter(k=>k>=0),v=q.includes(S.m)?S.m:q.filter(k=>k<S.m).pop()??q[0];if(i!=v)return}m.npc.forEach((n,j)=>r.push({i,j,l:L[n[0]],x:m.x+n[2],y:m.y+n[3],n}))});return r};
+let N=npcs();
+const pos=(m,a)=>({x:m.x+a[0],y:m.y+a[1]});
+function targets(){const m=cur();if(!m)return[];const s=step();
+ if(!s)return N.filter(n=>n.i==S.m&&!S.clues.includes(n.j));
+ if(s.t=='search')return s.spots.map((a,i)=>({...pos(m,a),spot:i,label:s.lb}));
+ if(s.t=='collect')return s.pts.map((b,i)=>({...pos(m,b),b:i})).filter(b=>!S.bask.includes(b.b));
+ if(s.t=='cross')return[{...pos(m,s.to),cross:1,label:'Chegar à outra margem'}];
+ return[{...pos(m,m.heart),heart:1,label:m.heart[2]}]}
+
+/* analógico: nasce onde o dedo toca e volta ao canto ao soltar */
+const joy=$('joy'),knob=joy.firstElementChild,R=52,stick={id:null,x:0,y:0,bx:0,by:0,hit:null};
+function rest(){stick.id=null;stick.x=stick.y=0;stick.hit=null;joy.className='';joy.style.transform=`translate(86px,${vh-90}px)`;knob.style.transform=''}
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);vw=r.width;vh=r.height;cv.width=vw*d;cv.height=vh*d;cv.d=d;rest();z=Math.max(1,Math.min(1.7,Math.min(vw,vh)/470))}
+const ro=new ResizeObserver(size);ro.observe(cv);
+
+function fundo(w,h,t){
+ c.fillStyle='#ecc88a';c.fillRect(cx,cy,w,h);
+ const E=(x,y,a,b,f)=>ell(c,x,y,a,b,f);
+ c.lineCap=c.lineJoin='round';c.strokeStyle='#cfc873';c.lineWidth=420;c.stroke(nilo);c.strokeStyle='#a9ba5c';c.lineWidth=260;c.stroke(nilo);
+ for(const[a,b,e,f,q]of[[820,420,520,300,'#cfc873'],[1100,900,300,290,'#cfc873'],[800,430,420,220,'#b4c064'],[1100,900,210,210,'#b4c064'],[2370,430,230,300,'#b4c064'],[2360,430,170,240,'#a3b65a'],[2700,1850,230,190,'#dbc676'],[1750,1560,130,70,'#d5c571'],[2000,1250,300,120,'#f5dba6'],[1950,500,320,130,'#f5dba6'],[2100,2250,360,130,'#e3b878'],[1000,1900,420,220,'#f5dba6'],[1100,2250,330,100,'#e3b878'],[2800,1150,230,150,'#e3b878'],[2850,400,190,230,'#dcc07c'],[2330,1560,420,330,'#e0ae74']])E(a,b,e,f,q);
+ c.strokeStyle='#c9964f55';c.lineWidth=42;c.stroke(roadP);c.strokeStyle='#f8e5ba';c.lineWidth=34;c.stroke(roadP);
+ for(const m of M)E(m.x,m.y+60,170,78,'#f8e5ba');
+ // águas
+ c.fillStyle='#f7e3b4';c.fill(mar1);c.fill(norte1);c.strokeStyle='#8a9a4c';c.lineWidth=92;c.stroke(nilo);c.strokeStyle='#f7e3b4';c.lineWidth=46;c.stroke(jordao);c.lineWidth=150;c.stroke(aqaba);E(dead.x,dead.y,dead.a+16,dead.b+14,'#fff2d8');
+ c.strokeStyle='#3b8fa0';c.lineWidth=72;c.stroke(nilo);c.strokeStyle='#2b7690';c.lineWidth=44;c.stroke(nilo);c.strokeStyle='#4fb0bd';c.lineWidth=28;c.stroke(jordao);c.strokeStyle='#3b9bb0';c.lineWidth=120;c.stroke(aqaba);c.strokeStyle='#217196';c.lineWidth=74;c.stroke(aqaba);
+ c.fillStyle='#4fb0bd';c.fill(mar0);c.fill(norte0);c.fillStyle='#217196';c.fill(mar2);c.fill(norte2);E(dead.x,dead.y,dead.a,dead.b,'#6fb4b4');E(dead.x,dead.y+8,dead.a-18,dead.b-26,'#4c98a3');
+ c.strokeStyle='#ffffff77';c.lineWidth=2.5;c.beginPath();for(let i=0;i<70;i++){const y=SEA0+60+(i*137%(H-SEA0-60)),x=sx(y)+((i*53%100)/100-.5)*larg(y)*1.5,s=rm?0:Math.sin(t+i)*6;c.moveTo(x-11+s,y);c.quadraticCurveTo(x+s,y-6,x+11+s,y)}for(let i=0;i<44;i++){const y=160+i*50,x=nx(y)+(i%3-1)*14,s=rm?0:Math.sin(t+i)*4;c.moveTo(x-2+s,y-8);c.quadraticCurveTo(x+4+s,y,x-2+s,y+8)}for(let i=0;i<50;i++){const x=i*45,y=30+(i*37%90),s=rm?0:Math.sin(t+i)*6;c.moveTo(x-11+s,y);c.quadraticCurveTo(x+s,y-6,x+11+s,y)}c.stroke();
+ if(aberto){const a=sx(CRUZ)-larg(CRUZ)-24,b=sx(CRUZ)+larg(CRUZ)+24,y0=CRUZ-VAO,y1=CRUZ+VAO,o=i=>rm?0:Math.sin(t*3+i)*4;c.fillStyle='#d9ae6c';c.fillRect(a,y0,b-a,y1-y0+4);c.fillStyle='#f3d9a2';c.fillRect(a,CRUZ-26,b-a,52);for(let i=0;i<14;i++)E(a+20+i*19,CRUZ-36+(i*31%74),5,3,'#b98a4c');
+  c.fillStyle='#17567c';c.fillRect(a+18,y0-64,b-a-36,66);c.fillStyle='#2d8aa8';for(let i=0;i<12;i++)c.fillRect(a+22+i*20,y0-60+o(i),9,58);c.strokeStyle='#eafaf6';c.lineWidth=7;c.beginPath();for(let x=a+18,i=0;x<=b-18;x+=14,i++)c[i?'lineTo':'moveTo'](x,y0-64+o(i));c.stroke();c.beginPath();for(let x=a+18,i=0;x<=b-18;x+=14,i++)c[i?'lineTo':'moveTo'](x,y1+4+o(i)*.5);c.stroke()}}
+function draw(t){
+ const d=cv.d||1,w=vw/z,h=vh/z;cx=Math.max(0,Math.min(W-w,S.x-w/2));cy=Math.max(-46,Math.min(H-h,S.y-20-h/2));if(w>W)cx=(W-w)/2;
+ c.setTransform(d*z,0,0,d*z,-cx*d*z,-cy*d*z);fundo(w,h,t);
+ const vis=(x,y)=>x>cx-240&&x<cx+w+240&&y>cy-30&&y<cy+h+280,tg=targets(),L2=[];
+ for(const o of O)if(vis(o.x,o.y)&&(!o.on||o.on()))L2.push([o.y,()=>{c.save();c.translate(o.x,o.y);c.scale(o.s,o.s);D[o.k](c,o,t);c.restore()}]);
+ for(const n of N)if(vis(n.x,n.y))L2.push([n.y,()=>man(c,n.x,n.y,n.l,{f:S.x<n.x?-1:1})]);
+ const s=step();if(s?.k)for(const b of tg)L2.push([b.y,()=>{c.save();c.translate(b.x,b.y);itens[s.k](c,b);c.restore()}]);
+ if(s?.k=='boulder')for(const q of[-52,52]){const p=pos(cur(),s.spots[1]);L2.push([p.y+1,()=>man(c,p.x+q,p.y+1,L.anc,{f:q<0?1:-1})])}
+ if(play)L2.push([S.y,()=>{ell(c,S.x,S.y-1,24,9,'#fffbe099');if(S.m>11)ell(c,S.x,S.y-48,17,17,'#fff3a833');man(c,S.x,S.y,hero(),{f:face,walk:moving?walk:0,k:1.1})}]);
+ if(tg[0]?.heart||tg[0]?.cross){const p=rm?0:Math.sin(t*3)*4;c.strokeStyle='#0b7d78';c.lineWidth=4;c.beginPath();c.ellipse(tg[0].x,tg[0].y,28+p,11+p*.4,0,0,T);c.stroke();ell(c,tg[0].x,tg[0].y,20,8,'#ffffffaa')}
+ if(goal&&go&&!open){c.strokeStyle='#fff';c.lineWidth=2.5;c.beginPath();c.ellipse(goal.x,goal.y,9,4,0,0,T);c.stroke()}
+ c.textAlign='center';c.font='21px Marcellus,Georgia,serif';c.lineWidth=5;
+ for(const[n,x,y]of NOMES){const a=/^(Mar |Rio|Grande)/.test(n);c.strokeStyle=a?'#17456599':'#fff3dccc';c.fillStyle=a?'#fff':'#17305e';c.strokeText(n,x,y);c.fillText(n,x,y)}
+ L2.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());
+ if(!play)return;
+ for(const e of tg)if(e.b===undefined&&vis(e.x,e.y))poly2(e.x,e.y-(e.heart||e.cross?22:e.spot>=0?(s.k=='boulder'?74:24):66*(e.l?.k||1))+(rm?0:Math.sin(t*4)*3));
+ // seta: segue o caminho, não a linha reta, para contornar mar e montes
+ let n=null,bd=1e9;for(const e of tg){const q=Math.hypot(e.x-S.x,e.y-S.y);if(q<bd)bd=q,n=e}
+ if(n&&bd>150&&!open){if(t-setaT>.4||setaDe!=n.x+n.y){setaT=t;setaDe=n.x+n.y;const q=route(n);setaP=q.find(p=>Math.hypot(p.x-S.x,p.y-S.y)>70)||n}
+  const a=Math.atan2(setaP.y-S.y,setaP.x-S.x);c.save();c.translate(S.x+Math.cos(a)*62,S.y-24+Math.sin(a)*62);c.rotate(a);poly(c,'#fff','M18 0L-11-14L-5 0L-11 14Z');poly(c,'#0b7d78','M13 0L-7-9L-2 0L-7 9Z');c.restore()}}
+let avisoT=-1e5,setaT=-9,setaDe=0,setaP=null;
+const NOMES=[['Rio Nilo',nx(1120),1120],['Ramessés',930,705],['Palácio do faraó',780,1590],['Gósen',1120,1230],['Grande Mar',1500,100],['Mar Vermelho',sx(1720),1720],['Mar Vermelho',sx(1120),1120],['Mara',1745,1620],['Refidim',1870,2420],['Monte Sinai',2230,2130],['Horebe',2560,1540],['Midiã',2660,2110],['Cades-Barneia',2120,1060],['Canaã',2330,660],['Jericó',2400,380],['Rio Jordão',2530,330],['Mar Morto',2480,800],['Monte Nebo',2730,840],['Deserto de Sur',1560,620],['Deserto de Sim',1870,1480]];
+function poly2(x,y){c.save();c.translate(x,y);poly(c,'#fff','M0 7L-8-4Q-15-24 0-25Q15-24 8-4Z');poly(c,'#0b7d78','M0 3L-6-5Q-11-21 0-22Q11-21 6-5Z');ell(c,0,-13,3.6,3.6,'#fff');c.restore()}
+
+
+/* ---------- movimento ---------- */
+const keys=new Set,K={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
+const block=(x,y)=>x<24||x>W-24||y<60||y>H-16||x<nx(y)||inE(canaa,x,y)||water(x,y,8)||solid.some(([a,b,d,e])=>x>a&&x<d&&y>b&&y<e);
+let stuck=0,side=1,bestD=1e9,way=[],wayTo=null;
+/* rota por toque: busca em largura numa grade de 20 px, depois corta os cantos */
+const C=20,GW=W/C,GH=H/C,free=new Uint8Array(GW*GH),grade=()=>{for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)free[j*GW+i]=!block(i*C+10,j*C+10)};grade();
+const clear=(a,b)=>{const n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/6);for(let i=1;i<=n;i++)if(block(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n))return false;return true};
+const cell=p=>{const i=Math.max(0,Math.min(GW-1,p.x/C|0)),j=Math.max(0,Math.min(GH-1,p.y/C|0));let b=-1,bd=1e9;for(let r=0;r<14&&b<0;r++)for(let y=j-r;y<=j+r;y++)for(let x=i-r;x<=i+r;x++)if(x>=0&&y>=0&&x<GW&&y<GH&&free[y*GW+x]){const q=Math.hypot(x*C+10-p.x,y*C+10-p.y);if(q<bd)bd=q,b=y*GW+x}return b};
+function route(to){const me={x:S.x,y:S.y};if(clear(me,to))return[to];const a=cell(me),b=cell(to),from=new Int32Array(GW*GH).fill(-1),q=[b];if(a<0||b<0)return[to];from[b]=b;
+ for(let h=0;h<q.length&&from[a]<0;h++){const u=q[h],x=u%GW;for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const v=u+i+j*GW;if(x+i<0||x+i>=GW||v<0||v>=from.length||from[v]>=0||!free[v]||(i&&j&&(!free[u+i]||!free[u+j*GW])))continue;from[v]=u;q.push(v)}}
+ if(from[a]<0)return[to];const pt=u=>({x:u%GW*C+10,y:(u/GW|0)*C+10}),P=[pt(a)];for(let u=a;u!=b;)P.push(pt(u=from[u]));if(!block(to.x,to.y))P.push(to);
+ const out=[P[0]];for(let i=0;i<P.length-1;){let k=P.length-1;while(k>i+1&&!clear(P[i],P[k]))k--;out.push(P[k]);i=k}if(out.length>1&&clear(me,out[1]))out.shift();return out}
+function tick(dt){
+ let dx=0,dy=0;for(const k of keys){dx+=K[k][0];dy+=K[k][1]}
+ let pw=1;if(!dx&&!dy&&(stick.x||stick.y)){dx=stick.x;dy=stick.y;pw=Math.min(1,Math.hypot(dx,dy))}
+ if(dx||dy)goal=go=null;else if(goal){if(wayTo!=goal){wayTo=goal;way=route(goal);bestD=1e9}while(way.length>1&&Math.hypot(way[0].x-S.x,way[0].y-S.y)<5){way.shift();bestD=1e9}dx=way[0].x-S.x;dy=way[0].y-S.y;if(way.length<2&&Math.hypot(dx,dy)<(go?46:6)){dx=dy=0;goal=null;if(go){const g=go;go=null;use(g);return}}}
+ const l=Math.hypot(dx,dy);moving=l>0;
+ if(l){const v=Math.min(235*pw*dt,goal?l:1e9),ux=dx/l,uy=dy/l;walk+=dt*(5+6*pw);if(Math.abs(ux)>.2)face=dx<0?-1:1;
+  for(const a of goal?[0,.5,-.5,1,-1,1.5,-1.5]:[0,.4,-.4,.8,-.8,1.2,-1.2]){const q=side*a,nx=S.x+(ux*Math.cos(q)-uy*Math.sin(q))*v,ny=S.y+(ux*Math.sin(q)+uy*Math.cos(q))*v;if(!block(nx,ny)){S.x=nx;S.y=ny;break}}
+  if(goal){const now=l;if(now<bestD-1){bestD=now;stuck=0}else if((stuck+=dt)>.5){goal=go=null;moving=false}}
+ }
+ if(moving&&performance.now()-avisoT>9000&&inE(canaa,S.x,S.y,16)){avisoT=performance.now();tip('Canaã, a terra prometida: Moisés a viu, mas não entrou nela')}
+ const s=step();if(s?.t=='cross'&&Math.hypot(targets()[0].x-S.x,targets()[0].y-S.y)<40){next();return}
+ if(s?.t=='collect')for(const b of targets())if(Math.hypot(b.x-S.x,b.y-S.y)<34){S.bask.push(b.b);beep(500+S.bask.length*35);hud();save();if(S.bask.length>=s.n){next();return}}
+ near=null;let bd=74;if(s?.t!='collect')for(const e of[...targets(),...N]){const q=Math.hypot(e.x-S.x,e.y-S.y);if(q<bd)bd=q,near=e}
+ const tx=near?(near.label||'Falar com '+near.n[1]):'';if($('act').textContent!=tx)$('act').textContent=tx;$('act').hidden=!near}
+
+let last=0,tm=0;function frame(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;tm+=dt;if(play&&!open)tick(dt);if($('cover').hidden)draw(tm);requestAnimationFrame(frame)}
+
+const setGoal=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/z+cx,y=(e.clientY-r.top)/z+cy;return{x,y}};
+const person=p=>[...targets(),...N].find(n=>n.b===undefined&&Math.abs(n.x-p.x)<(n.spot>=0?44:28)&&p.y<n.y+14&&p.y>n.y-(n.spot>=0?70:n.heart?50:94))||null;
+cv.addEventListener('pointerdown',e=>{if(!play||open||stick.id!==null||e.button>0)return;e.preventDefault();goal=go=null;try{cv.setPointerCapture(e.pointerId)}catch{}
+ const q=cv.getBoundingClientRect(),x=e.clientX-q.left,y=e.clientY-q.top,home=Math.hypot(x-86,y-vh+90)<72;
+ stick.id=e.pointerId;stick.hit=home?null:person(setGoal(e));stick.bx=home?86:x;stick.by=home?vh-90:y;stick.sx=x;stick.sy=y;
+ if(!stick.hit){joy.className='on';joy.style.transform=`translate(${stick.bx}px,${stick.by}px)`}if(home)push(x,y)});
+function push(x,y){let dx=x-stick.bx,dy=y-stick.by,l=Math.hypot(dx,dy);if(l>R){dx*=R/l;dy*=R/l;l=R}knob.style.transform=`translate(${dx}px,${dy}px)`;
+ if(l<9)stick.x=stick.y=0;else{const f=(.35+.65*(l-9)/(R-9))/l;stick.x=dx*f;stick.y=dy*f}}
+cv.addEventListener('pointermove',e=>{if(e.pointerId!==stick.id||open)return;const q=cv.getBoundingClientRect(),x=e.clientX-q.left,y=e.clientY-q.top;
+ if(stick.hit){if(Math.hypot(x-stick.sx,y-stick.sy)<12)return;stick.hit=null;joy.className='on';joy.style.transform=`translate(${stick.bx}px,${stick.by}px)`}push(x,y)});
+cv.addEventListener('pointerup',e=>{if(e.pointerId!==stick.id)return;const h=stick.hit;rest();if(h&&play&&!open){go=h;goal={x:h.x,y:h.y+(h.heart||h.cross?0:16)};bestD=1e9;stuck=0}});
+for(const v of['pointercancel','lostpointercapture'])cv.addEventListener(v,e=>e.pointerId===stick.id&&rest());
+cv.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('visibilitychange',()=>{keys.clear();rest();goal=go=null});
+addEventListener('keydown',e=>{const k=e.key.length<2?e.key.toLowerCase():e.key;
+ if(open){if(k=='Escape'&&$('box').querySelector('[data-x]'))$('box').querySelector('[data-x]').click();
+  if(k=='Tab'){const f=[...$('box').querySelectorAll('button:not(:disabled)')];if(f.length){const a=e.shiftKey?f[0]:f.at(-1);if(document.activeElement==a||!$('box').contains(document.activeElement)){e.preventDefault();(e.shiftKey?f.at(-1):f[0]).focus()}}}return}
+ if(!play)return;if(K[k]){keys.add(k);e.preventDefault()}
+ else if((k=='e'||((k==' '||k=='Enter')&&document.activeElement.tagName!='BUTTON'))&&near&&!e.repeat){e.preventDefault();use(near)}});
+addEventListener('keyup',e=>keys.delete(e.key.length<2?e.key.toLowerCase():e.key));addEventListener('blur',()=>{keys.clear();rest();goal=go=null});
+$('act').onclick=()=>near&&use(near);
+
+/* ---------- painéis ---------- */
+let tipT;const tip=x=>{$('tip').textContent=x;$('tip').hidden=false;clearTimeout(tipT);tipT=setTimeout(()=>$('tip').hidden=true,4200)};
+function show(html,look){open=true;keys.clear();goal=go=null;rest();fishRun=0;$('act').hidden=true;$('tip').hidden=true;$('veil').hidden=false;const b=$('box');b.innerHTML=html;b.scrollTop=0;const pc=b.querySelector('.who canvas');if(pc)face2(pc,look||hero());setTimeout(()=>b.focus({preventScroll:true}),0);return b}
+const shut=()=>{open=false;fishRun=0;$('veil').hidden=true;hud()};
+const head=(t,r='')=>`<div class="who"><canvas aria-hidden="true"></canvas><div><h2>${t}</h2>${r?`<p class="ref">${r}</p>`:''}</div></div>`;
+const lamp=on=>`<svg viewBox="0 0 34 26" aria-hidden="true"><path fill="${on?'#f59a23':'none'}" d="M28 1q6 7 0 11-6-4 0-11z"/><path fill="${on?'#a5532c':'#c9d3e6'}" d="M2 14q2-4 6-2 6-3 13 0l9 0q-1 8-9 11H10Q4 22 2 14z"/></svg>`;
+const lamps=n=>`<span class="lamps" role="img" aria-label="${n} de 3 lâmpadas">${[1,2,3].map(i=>lamp(i<=n)).join('')}</span>`;
+const dist=()=>Math.hypot(cur().x-S.x,cur().y+60-S.y);
+function hud(){const m=cur(),s=step();let g;
+ if(!m)g='Todos os mistérios resolvidos. Fale com quem quiser ou faça o quiz pelo Diário.';
+ else if(!s)g=`Ouça as pessoas: ${S.clues.length} de 3 pistas`;
+ else if(s.t=='collect')g=`${s.lb}: ${S.bask.length} de ${s.n}`;
+ else if(s.t=='search')g=s.hint;
+ else if(s.t=='cross')g=s.lb;
+ else g=m.heart[2];
+ const h=`<b>${m?m.title:'Jornada completa'}</b><span>${m?m.place+'. ':''}${g}</span>`;if($('goal').innerHTML!=h)$('goal').innerHTML=h}
+function intro(){const m=cur();if(!m)return ending();show(head(m.title,m.place)+`<p class="cap">Mistério ${S.m+1} de ${M.length}</p><p>${m.intro}</p>${S.m==0&&!S.clues.length?'<p class="say">Arraste o analógico para andar e solte para parar. No teclado, use as setas ou WASD. Perto de uma pessoa, toque no botão verde ou aperte E para conversar. A seta verde aponta o caminho. Se o lugar for longe, o Diário leva você direto.</p>':''}<div class="row"><button data-x>Investigar</button>${dist()>700?'<button class="alt" data-v>Ir direto ao lugar</button>':''}</div>`);
+ const b=$('box'),ok=()=>{S.seen=S.m;save();shut()};b.querySelector('[data-x]').onclick=ok;const v=b.querySelector('[data-v]');if(v)v.onclick=()=>{vai();ok()}}
+function vai(){const m=cur();S.x=m.x;S.y=m.y+175;if(block(S.x,S.y)){const p=cell(S);S.x=p%GW*C+10;S.y=(p/GW|0)*C+10}save()}
+function use(e){
+ if(e.heart)return doStep();if(e.cross)return next();
+ if(e.spot>=0){const s=step(),a=s.spots[e.spot];if(a[3]){good();show(head(s.ok,s.okref)+`<p>${s.oktx}</p><div class="row"><button data-x>${s.okbt}</button></div>`).querySelector('[data-x]').onclick=next;return}
+  bad();return void show(head(s.no)+`<p>${a[2]}</p><div class="row"><button data-x>Continuar procurando</button></div>`).querySelector('[data-x]').addEventListener('click',shut)}
+ const n=e.n,here=e.i==S.m,isNew=here&&!S.clues.includes(e.j);
+ if(e.i>S.m)return void show(head(n[1])+`<p>Ainda não é a hora desta parte da história. Siga a seta verde: ${cur().place} espera por você primeiro.</p><div class="row"><button data-x>Seguir</button></div>`,e.l).querySelector('[data-x]').addEventListener('click',shut);
+ if(isNew){S.clues.push(e.j);save();beep(523,659)}
+ const s=step();show(head(n[1],n[5])+`<p>${n[4]}</p>${isNew?`<p class="say"><b>Pista guardada.</b> ${S.clues.length<3?`Falta${S.clues.length<2?'m 2':' 1'}.`:'Você já tem as três.'}</p>`:''}<div class="row"><button data-x>Continuar</button></div>`,e.l).querySelector('[data-x]').onclick=()=>{shut();if(isNew&&s)tip(s.t=='collect'?s.tip:'Pistas completas. Vá até o círculo verde')}}
+const notes=()=>`<details><summary>Rever as pistas</summary>${cur().npc.map(n=>`<p><b>${n[1]}:</b> ${n[4]}</p>`).join('')}</details>`;
+function miss(){S.err++;save();bad()}
+function next(){S.step++;S.bask=[];save();mudaMar();if(S.step>=cur().steps.length)finish();else doStep()}
+// o mar abre e fecha conforme o passo; a grade de caminhos é refeita
+function mudaMar(){const a=S.m==7&&step()?.t=='cross';if(a!=aberto){aberto=a;grade();setaT=-9;if(!a&&block(S.x,S.y)){S.x=1745;S.y=CRUZ}}}
+function ask(b,ops,why,done,wrong){const el=b.querySelector('.opts');mix(ops.map((t,i)=>[t,i])).forEach(([t,i])=>{const x=document.createElement('button');x.textContent=t;x.onclick=()=>{if(i){x.className='no';x.disabled=true;wrong(el,x)}else{x.className='ok';el.querySelectorAll('button').forEach(q=>q.disabled=true);good();done()}};el.append(x)})}
+const svgPorta='<svg viewBox="0 0 300 230" aria-hidden="true"><path fill="#ecc998" d="M0 0h300v230H0z"/><path fill="#d2a56d" d="M0 46h88v10H0zM212 46h88v10h-88zM0 120h88v10H0zM212 120h88v10h-88zM0 196h88v10H0zM212 196h88v10h-88z"/><path fill="#3a2230" d="M104 52h92v160h-92z"/><path fill="#8a4f33" d="M84 30h132v22H84zM84 52h20v160H84zM196 52h20v160h-20zM84 212h132v12H84z"/><path fill="#f6cf6b" d="M138 130h24v26h-24z"/></svg>';
+function doStep(){const s=step(),m=cur();if(!s)return shut();
+ if(s.t=='collect'||s.t=='search'||s.t=='cross'){shut();tip(s.tip||s.hint||'O mar se abriu! Atravesse até a outra margem');return}
+ if(s.t=='q'){const b=show(head(m.title,m.place)+`<p>${s.q}</p><div class="opts"></div><p class="say" hidden aria-live="polite"></p>${notes()}<div class="row" hidden><button data-n>Continuar</button></div>`);
+  const say=b.querySelector('.say'),r=b.querySelector('.row');b.querySelector('[data-n]').onclick=next;
+  ask(b,s.o,s.why,()=>{say.hidden=true;b.querySelector('details').remove();r.hidden=false;b.querySelector('[data-n]').focus()},()=>{miss();say.textContent=s.why;say.hidden=false})}
+ if(s.t=='order'){const b=show(head(m.title,m.place)+`<p>${s.q} Toque na ordem certa.</p><div class="opts"></div><p class="say" aria-live="polite">Comece pelo primeiro.</p>${notes()}`),el=b.querySelector('.opts');let n=0;
+  mix(s.i.map((t,i)=>[t,i])).forEach(([t,i])=>{const x=document.createElement('button');x.textContent=t;x.onclick=()=>{if(i!=n){miss();b.querySelector('.say').textContent='Ainda não. O que precisa acontecer antes disso?';return}n++;x.className='ok';x.disabled=true;x.textContent=n+'. '+t;beep(392+n*60);b.querySelector('.say').textContent=n<s.i.length?'Isso. E depois?':'Tudo na ordem certa.';if(n==s.i.length)setTimeout(next,900)};el.append(x)})}
+ if(s.t=='fill'){const b=show(head('Encha os bebedouros','Êxodo 2:17,19')+'<p>Toque em cada bebedouro até a água chegar à borda. As ovelhas esperam.</p><div class="jars"></div>'),f=[0,0,0,0,0,0],el=b.querySelector('.jars');
+  f.forEach((_,i)=>{const x=document.createElement('button');const dr=()=>{x.setAttribute('aria-label',`Bebedouro ${i+1}: ${['vazio','pela metade','cheio'][f[i]]}`);x.innerHTML=`<svg viewBox="0 0 110 80"><path fill="#9c876c" d="M4 14h102l-8 62H12z"/><path fill="#5c4a3c" d="M14 20h82l-6 46H20z"/><path fill="#3b9bb0" d="${['','M17 46h76l-3 20H20z','M14 22h82l-6 44H20z'][f[i]]}"/><path fill="#cbb79c" d="M0 8h110v10H0z"/></svg>`};dr();x.onclick=()=>{if(f[i]>1)return;f[i]++;beep(300+f[i]*90+i*20);dr();if(f.every(v=>v>1))setTimeout(next,800)};el.append(x)})}
+ if(s.t=='door'){const b=show(head('Marque a porta','Êxodo 12:7,22')+`<p>Use o ramo de hissopo nos lugares certos da porta. Um destes lugares não deve ser marcado.</p><div class="porta">${svgPorta}</div><p class="say" aria-live="polite">Onde passar o sangue do cordeiro?</p>${notes()}`),p=b.querySelector('.porta');let n=0;
+  [['Lado esquerdo',28,23,6.6,69],['Parte de cima',28,13,44,9.6],['Lado direito',65.4,23,6.6,69],['Chão da porta',28,92,44,5.4]].forEach(([t,x,y,w,h],i)=>{const q=document.createElement('button');q.setAttribute('aria-label',t);q.style.cssText=`left:${x}%;top:${y}%;width:${w}%;height:${h}%`;q.onclick=()=>{const y2=b.querySelector('.say');if(i==3){miss();y2.textContent='O chão não: ninguém deve pisar no sangue do cordeiro. Marque os lados e a parte de cima.';return}if(q.className)return;q.className='ok';n++;beep(330+n*70);y2.textContent=n<3?`Marcado. Falta${n<2?'m 2 lugares':' 1 lugar'}.`:'A casa está protegida.';if(n>2)setTimeout(next,1000)};p.append(q)})}
+ if(s.t=='hold'){const b=show(head('Estenda a mão sobre o mar','Êxodo 14:16,21')+'<p>“Erga a vara e estenda a mão sobre o mar.” Segure o botão até o vento abrir o caminho.</p><div class="abre"><i></i><i></i><b></b></div><p class="say" aria-live="polite">O vento oriental começa a soprar.</p><div class="row"><button id="pull">Segurar a vara erguida</button></div>'),a=b.querySelector('.abre'),q=b.querySelector('#pull'),id=fishRun=Math.random();let p=0,on=false,l=performance.now();
+  const liga=()=>on=true,des=()=>on=false;q.onpointerdown=e=>{try{q.setPointerCapture(e.pointerId)}catch{}liga()};q.onpointerup=q.onpointercancel=q.onblur=des;q.onkeydown=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();liga()}};q.onkeyup=des;q.onclick=e=>{if(!e.detail)p+=12};q.oncontextmenu=e=>e.preventDefault();
+  const run=n=>{if(fishRun!=id)return;const dt=Math.min(.05,(n-l)/1000);l=n;p=on?p+dt*24:Math.max(0,p-dt*5);a.style.setProperty('--p',Math.min(100,p)+'%');const t=p>70?'O chão seco aparece no meio do mar!':p>35?'As águas formam um muro de cada lado.':'O vento oriental começa a soprar.';const y=b.querySelector('.say');if(y.textContent!=t)y.textContent=t;if(p>=100){fishRun=0;q.disabled=true;win();setTimeout(next,900);return}requestAnimationFrame(run)};requestAnimationFrame(run)}
+ if(s.t=='arms'){const b=show(head('Mantenha os braços erguidos','Êxodo 17:11–12')+'<p>Toque no botão para erguer os braços. Enquanto estiverem altos, Israel avança. Se baixarem, Amaleque avança.</p><div class="med"><span>Braços</span><div><i></i></div><span>Batalha</span><div><i></i></div></div><p class="say" aria-live="polite"></p><div class="row"><button id="pull">Erguer os braços</button></div>'),[x1,x2]=b.querySelectorAll('.med i'),y=b.querySelector('.say'),id=fishRun=Math.random();let a=60,v=25,l=performance.now();
+  b.querySelector('#pull').onclick=()=>{a=Math.min(100,a+17);beep(300+a)};
+  const run=n=>{if(fishRun!=id)return;const dt=Math.min(.05,(n-l)/1000);l=n;const aj=v>55;a=Math.max(0,a-dt*(aj?11:30));v=Math.max(5,v+dt*(a>45?8:-5));x1.style.width=a+'%';x1.className=a>45?'':'mau';x2.style.width=v+'%';const t=aj?'Arão e Hur sustentam seus braços, um de cada lado. Agora ficou mais leve!':a>45?'Israel avança!':'Seus braços baixaram, e Amaleque avança!';if(y.textContent!=t)y.textContent=t;if(v>=100){fishRun=0;y.textContent='O sol se põe. Josué venceu a batalha!';b.querySelector('#pull').disabled=true;win();setTimeout(next,1300);return}requestAnimationFrame(run)};requestAnimationFrame(run)}
+ if(s.t=='pick'){const b=show(head(m.title,'Êxodo 20:1–17')+`<p>${s.q}</p><div class="opts"></div><p class="say" aria-live="polite">Marcadas: 0 de ${s.ok.length}</p>`),el=b.querySelector('.opts'),y=b.querySelector('.say');let n=0;
+  mix([...s.ok.map(t=>[t,1]),...s.no.map(t=>[t,0])]).forEach(([t,k])=>{const x=document.createElement('button');x.textContent=t;x.onclick=()=>{x.disabled=true;if(!k){miss();x.className='no';y.textContent=s.why;return}x.className='ok';n++;beep(392+n*50);y.textContent=`Marcadas: ${n} de ${s.ok.length}`;if(n==s.ok.length){el.querySelectorAll('button').forEach(q=>q.disabled=true);setTimeout(next,1000)}};el.append(x)})}
+ if(s.t=='crowd'){const b=show(head(m.title,s.ref)+`<p>${s.q}</p><div class="crowd"></div><p class="say" hidden aria-live="polite"></p>${notes()}`),el=b.querySelector('.crowd'),y=b.querySelector('.say');let n=0;const tot=s.l.filter(a=>a[2]).length;
+  mix(s.l).forEach(([l,t,ok,nome])=>{const x=document.createElement('button');x.innerHTML='<canvas aria-hidden="true"></canvas><span></span>';x.lastChild.textContent=t;face2(x.firstChild,L[l]);x.onclick=()=>{x.disabled=true;y.hidden=false;if(ok){good();n++;x.className='sim';y.textContent=`Este é ${nome}!`+(n<tot?' Falta encontrar o outro.':'');if(n==tot)setTimeout(next,1100)}else{miss();x.className='no';y.textContent=s.hint}};el.append(x)})}
+ if(s.t=='view'){const b=show(head('Do alto do monte','Deuteronômio 34:1–3')+'<p>Deus mostra a você toda a terra. Olhe em cada direção.</p><svg class="vista" viewBox="0 0 600 150" aria-hidden="true"><path fill="#ffd9a0" d="M0 0h600v150H0z"/><circle cx="210" cy="52" r="26" fill="#fff4cf"/><path fill="#5fa9c0" d="M0 62h330v16H0z"/><path fill="#a7a06a" d="M0 78q70-22 150-6t150-8 130 6 170-18v60H0z"/><path fill="#7f9c58" d="M0 96q90-20 200-4t210-4 190-6v40H0z"/><path fill="#d9ae6c" d="M0 112q120-14 190 0v38H0z"/><path fill="none" stroke="#4fb0bd" stroke-width="7" d="M470 84q-30 14-10 24t-30 18-60 24"/><path fill="#4d7a3f" d="M330 104q8-10 16 0zM350 108q8-10 16 0zM368 102q8-10 16 0z"/><path fill="#8a6a4a" d="M380 150q40-34 90-38t130-30v68z"/></svg><div class="opts"></div><p class="say" aria-live="polite">Escolha para onde olhar.</p><div class="row" hidden><button data-n>Continuar</button></div>'),v=new Set;b.querySelector('[data-n]').onclick=next;
+  VISTA.forEach(([t,x],i)=>{const q=document.createElement('button');q.textContent=t;q.onclick=()=>{v.add(i);q.className='ok';beep(392+i*50);b.querySelector('.say').textContent=x;if(v.size==VISTA.length)b.querySelector('.row').hidden=false};b.querySelector('.opts').append(q)})}}
+function finish(){const m=cur(),n=Math.max(1,3-S.err),l=hero();S.lamps.push(n);S.m++;S.step=0;S.err=0;S.clues=[];S.bask=[];N=npcs();save();mudaMar();win();
+ const nx=cur();show(head(m.title,m.ref)+`<p>${m.end}</p><p>${lamps(n)}</p><p class="say"><b>Para saber mais.</b> ${m.det}</p><p>Abra a sua Bíblia em <b>${m.ref}</b> e leia o relato completo.</p><div class="row"><button data-x>${nx?'Próximo mistério':'Concluir a jornada'}</button></div>`,l).querySelector('[data-x]').onclick=intro}
+const sum=()=>S.lamps.reduce((a,b)=>a+b,0);
+function ending(){S.seen=M.length;save();const b=show(head('A jornada está completa','Deuteronômio 34:10')+`<p class="big">${sum()} de ${M.length*3}</p><p>lâmpadas acesas em quinze mistérios, do cesto no Nilo ao monte Nebo. “O Senhor falava com Moisés face a face, como quem fala com um amigo” (Êxodo 33:11).</p><div class="row"><button data-q>Fazer o quiz final</button><button class="alt" data-x>Continuar andando</button></div>`);b.querySelector('[data-q]').onclick=()=>quiz(shut);b.querySelector('[data-x]').onclick=shut}
+function log(){const longe=cur()&&dist()>400&&!aberto,b=show(`<h2>Diário da jornada</h2>${S.lamps.length?`<ul class="log">${S.lamps.map((n,i)=>`<li><h3>${M[i].title}</h3>${lamps(n)}<p><span class="ref">${M[i].ref}</span>, em ${M[i].place}</p></li>`).join('')}</ul>`:'<p>Os mistérios resolvidos aparecem aqui, com a passagem para você ler.</p>'}${cur()?`<div class="say"><b>Agora: ${cur().title}</b><p>${cur().intro}</p>${S.clues.map(j=>`<p><b>${cur().npc[j][1]}:</b> ${cur().npc[j][4]}</p>`).join('')}</div>`:''}<div class="row"><button data-x>Voltar ao mapa</button>${longe?'<button class="alt" data-v>Ir direto ao lugar</button>':''}<button class="alt" data-q>Quiz</button><button class="alt" data-c>Tela inicial</button></div>`);b.querySelector('[data-x]').onclick=shut;b.querySelector('[data-q]').onclick=()=>quiz(shut);b.querySelector('[data-c]').onclick=()=>{shut();cover()};if(longe)b.querySelector('[data-v]').onclick=()=>{vai();shut()}}
+
+function quiz(back){const qs=mix(Q).slice(0,10);let i=0,pt=0;const one=()=>{if(i>9){if(pt>S.best){S.best=pt;save()}win();const b=show(`<h2>Resultado do quiz</h2><p class="big">${pt} de 10</p><p>${pt>8?'Você conhece bem a história de Moisés.':pt>5?'Muito bom. As passagens que faltaram valem uma leitura.':'Um bom começo. Leia as passagens e tente outra vez.'} Seu melhor resultado: ${S.best}.</p><div class="row"><button data-r>Jogar outra vez</button><button class="alt" data-x>Sair do quiz</button></div>`);b.querySelector('[data-r]').onclick=()=>quiz(back);b.querySelector('[data-x]').onclick=back;return}
+ const q=qs[i],b=show(`<div class="bar"><i style="width:${i*10}%"></i></div><p>Pergunta ${i+1} de 10, ${pt} ${pt==1?'acerto':'acertos'}</p><h2>${q[0]}</h2><div class="opts"></div><p class="say" hidden aria-live="polite"></p><div class="row"><button data-n hidden>Próxima</button><button class="alt" data-x>Sair do quiz</button></div>`),s=b.querySelector('.say'),n=b.querySelector('[data-n]');
+ const end=t=>{s.hidden=n.hidden=false;s.textContent=t+' Leia em '+q[4]+'.';i++;n.focus()};n.onclick=one;b.querySelector('[data-x]').onclick=back;
+ ask(b,q.slice(1,4),'',()=>{pt++;end('Certo!')},el=>{bad();el.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.textContent==q[1])x.className='ok'});end('A resposta é: '+q[1]+'.')})};one()}
+
+/* ---------- início ---------- */
+function cover(){play=false;$('cover').hidden=false;const on=S.seen>=0;$('bGo').textContent=on?'Continuar a jornada':'Começar a jornada';$('bNew').hidden=!on}
+function start(){$('cover').hidden=true;play=true;N=npcs();mudaMar();size();hud();if(S.seen<S.m||S.m==M.length&&S.seen<M.length)intro()}
+$('bGo').onclick=start;$('bNew').onclick=()=>{const b=show('<h2>Recomeçar do zero?</h2><p>As pistas e lâmpadas desta jornada serão apagadas.</p><div class="row"><button data-y>Recomeçar</button><button class="alt" data-x>Cancelar</button></div>');b.querySelector('[data-x]').onclick=shut;b.querySelector('[data-y]').onclick=()=>{S={...fresh(),best:S.best,snd:S.snd};save();shut();start()}};
+$('bQuiz').onclick=()=>quiz(()=>{shut();$('act').hidden=true});$('bLog').onclick=log;
+const snd=()=>{$('bSnd').textContent=S.snd?'Som':'Mudo';$('bSnd').setAttribute('aria-pressed',S.snd)};$('bSnd').onclick=()=>{S.snd=!S.snd;snd();save();good()};
+setInterval(()=>play&&save(),4000);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,play}));
+const boot=d=>{let o=d?.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}if(o&&o.m>=0&&o.m<=M.length)S={...fresh(),...o};if(cur()&&S.clues.length>2&&S.step>=cur().steps.length)S.step=0;mudaMar();if(block(S.x,S.y)){S.x=INI[0];S.y=INI[1]}snd();hud();cover();if(d?.play)start();requestAnimationFrame(frame)};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>

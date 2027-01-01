@@ -1,0 +1,24 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Estúdio de pessoas</title><style>body{margin:0;background:#888}</style>
+<script>
+// Banca de prova: desenha pessoas do jogo em grade, fora do mundo. ?v=/pasta/ escolhe a versão.
+const v=new URLSearchParams(location.search).get('v')||'/p3d-pessoas/';
+document.write(`<base href="${v}"><script type="importmap">{"imports":{"three":"${v}lib/three.module.min.js"}}<\/script>`);
+document.write(`<script type="module">
+import * as THREE from 'three';const A=await import('${v}js/pessoas.js'),{FIGURA}=await import('${v}js/mundo.js');
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});document.body.append(r.domElement);r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.92;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.setScissorTest(true);
+const c=new THREE.Scene(),l=new THREE.TextureLoader();
+const ln=await l.loadAsync('recursos/texturas/linho_n.webp');ln.wrapS=ln.wrapT=THREE.RepeatWrapping;A.definirTecido(ln);
+const ceu=await l.loadAsync('recursos/texturas/ceu_06.jpg');ceu.colorSpace=THREE.SRGBColorSpace;ceu.mapping=THREE.EquirectangularReflectionMapping;const pm=new THREE.PMREMGenerator(r);c.environment=pm.fromEquirectangular(ceu).texture;c.environmentIntensity=.85;c.background=new THREE.Color('#b3a78f');
+const s=new THREE.DirectionalLight(0xffe3bd,3.3);s.castShadow=true;s.shadow.mapSize.set(2048,2048);Object.assign(s.shadow.camera,{left:-3,right:3,top:3,bottom:-3});s.shadow.bias=-.0006;s.shadow.normalBias=.02;s.position.set(2.5,4,3);c.add(s);c.add(new THREE.HemisphereLight(0xcfe0f0,0x9a7d55,.55));
+const ch=new THREE.Mesh(new THREE.PlaneGeometry(30,30).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x8d7a5c,roughness:1}));ch.receiveShadow=true;c.add(ch);
+const cam=new THREE.PerspectiveCamera(30,1,.05,40);
+window.info={};
+window.cena=async(lista,w,h,col)=>{r.setSize(w,h);r.setPixelRatio(1);const lin=Math.ceil(lista.length/col),W=w/col|0,H=h/lin|0;let i=0;
+ for(const k of lista){const[m,o]=FIGURA[k.f],mod=await A.carregarModelo(m,l),p=new A.Pessoa(mod,{...o,...k.o});c.add(p.grupo);p.t=k.t??3;p.fase=0;
+  if(k.vel){for(let j=0;j<40;j++)p.animar(.033,k.vel,k.a||'parado');p.fase=k.fase||0;p.animar(.0001,k.vel,k.a||'parado')}else{for(let j=0;j<(k.n??25);j++)p.animar(.033,0,k.a||'parado',0,k.fala)}
+  if(k.lod)p.detalhe(k.lod);
+  const y=k.y??.5,d=k.d??4,R=(k.r||0)*Math.PI/180;const H2=p.altura*y;cam.aspect=W/H;cam.fov=k.fov||30;cam.updateProjectionMatrix();cam.position.set(Math.sin(R)*d,H2+(k.up||0),Math.cos(R)*d);cam.lookAt(0,H2,0);
+  const x=(i%col)*W,Y=h-(Math.floor(i/col)+1)*H;r.setViewport(x,Y,W,H);r.setScissor(x,Y,W,H);r.render(c,cam);window.info[k.f]=r.info.render.triangles;c.remove(p.grupo);i++}};
+window.pronto=1;
+<\/script>`);
+</script>

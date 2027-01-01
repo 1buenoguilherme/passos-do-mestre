@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Os passos do Mestre 3D</title>
+<meta name="claude:search" content="Jogo bíblico 3D em português, com quiz do Novo Testamento. A pessoa caminha como Jesus pela Galileia, Samaria e Judeia do século I, com aldeias de pedra, lago, oliveiras e o templo ao longe, conversa com personagens, junta pistas e resolve oito mistérios dos Evangelhos. 3D Bible adventure game and quiz, first-century Galilee.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Marcellus&display=swap">
+<style>
+:root{--tyr:#4a1440;--tyr2:#6d2560;--wh:#fffdf8;--ink:#2b1026;--teal:#0b7d78;--soft:#f3e7ef;--gold:#f6cf6b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--tyr);color:var(--ink);color-scheme:light;font:17px/1.5 "Alegreya Sans",Candara,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:700 17px/1.2 "Alegreya Sans",Candara,sans-serif;min-height:46px;padding:10px 20px;border:0;border-radius:10px;background:var(--tyr);color:#fff;cursor:pointer}
+button:hover{background:var(--tyr2)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+button.alt{background:#fff;color:var(--tyr);box-shadow:inset 0 0 0 2px var(--tyr)}
+button.alt:hover{background:var(--soft)}
+[hidden]{display:none!important}
+#app{position:relative;height:100%;overflow:hidden}
+#tela{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#hud{position:absolute;inset:0 0 auto;display:flex;gap:12px;align-items:center;padding:10px 16px;background:var(--tyr);color:#fff}
+#goal{flex:1;line-height:1.25}
+#goal b{display:block;font:400 20px/1.15 Marcellus,Georgia,serif}
+#goal span{font-size:16px}
+#hud button{background:var(--tyr2);padding:8px 14px}
+#hud button:hover{background:#86357a}
+#joy{position:absolute;left:0;top:0;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;background:#4a144059;box-shadow:inset 0 0 0 3px #ffffffb3;pointer-events:none}
+#joy i{position:absolute;left:36px;top:36px;width:60px;height:60px;border-radius:50%;background:var(--wh);box-shadow:0 4px 0 #2b102666,inset 0 0 0 4px var(--tyr)}
+#joy.on{background:#4a144080}
+#tela,#hud,#act{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#act{position:absolute;right:16px;bottom:46px;min-height:56px;background:var(--teal);box-shadow:0 5px 0 #07524f;width:max-content;max-width:calc(100% - 190px)}
+#act:hover{background:#0a6b67}
+#tip{position:absolute;left:50%;top:86px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--wh);padding:9px 16px;border-radius:10px;font-weight:700;text-align:center;box-shadow:0 4px 0 #0003;pointer-events:none}
+#veil{position:absolute;inset:0;z-index:5;background:#2b102688;display:flex;align-items:flex-end;justify-content:center;padding:16px}
+#box{position:relative;width:min(760px,100%);max-height:100%;overflow:auto;background:var(--wh);border-radius:16px;padding:22px clamp(18px,4vw,30px) 24px;display:grid;gap:14px}
+#box:focus{outline:0}
+.who{display:flex;gap:16px;align-items:center}
+.who img{width:84px;height:84px;border-radius:50%;background:#cdbb97;object-fit:cover;flex:none}
+.who h2{font-size:27px}
+.ref{color:var(--teal);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.opts{display:grid;gap:9px}
+.opts button{text-align:left;background:var(--soft);color:var(--ink);font-weight:500;line-height:1.35}
+.opts button:hover:not(:disabled){background:#e6cfe0}
+.opts button:disabled{cursor:default}
+.opts .ok{background:var(--teal)!important;color:#fff;font-weight:700}
+.opts .no{background:#fff!important;color:#8a2338;box-shadow:inset 0 0 0 2px #c9657a;text-decoration:line-through}
+.say{background:var(--soft);border-radius:10px;padding:11px 15px}
+.jars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.jars button{background:none;padding:0}
+.jars svg{width:100%;display:block}
+@media(max-width:480px){.jars{grid-template-columns:repeat(3,minmax(0,1fr))}.jars svg{height:104px}}
+.crowd{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+.crowd button{display:grid;justify-items:center;gap:6px;background:var(--soft);color:var(--ink);font-weight:500;font-size:16px;line-height:1.25;padding:10px;align-content:start}
+.crowd img{width:64px;height:64px;border-radius:50%;background:#cdbb97;object-fit:cover}
+.crowd .no{opacity:.45}
+#sea{position:relative;height:120px;border-radius:12px;background:linear-gradient(#3aa0b8,#125a80);overflow:hidden}
+#sea i{position:absolute;top:0;bottom:0;left:39%;width:22%;background:#ffffff38;border-inline:2px dashed #fff}
+#sea svg{position:absolute;top:36px;left:0;width:76px;margin-left:-38px}
+.lamps{display:inline-flex;gap:4px;vertical-align:middle}
+.lamps svg{width:34px;height:26px}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.log li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
+.log h3{font-size:20px}.log p{grid-column:1/-1}
+.bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--teal)}
+.big{font:400 52px/1 Marcellus,Georgia,serif;color:var(--tyr)}
+#app{height:100dvh}
+#hud{padding:calc(8px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 8px calc(14px + env(safe-area-inset-left));background:linear-gradient(#1c0f1a9e,#1c0f1a59 60%,#1c0f1a00);padding-bottom:22px;pointer-events:none}
+#hud>*{pointer-events:auto}#goal{text-shadow:0 1px 3px #0009;pointer-events:none}
+#act{right:calc(16px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom))}
+#nome{position:absolute;left:0;top:0;padding:3px 10px;border-radius:8px;background:#2b1026c4;color:#fff;font-weight:700;font-size:15px;line-height:1.25;pointer-events:none;white-space:nowrap}
+#veil{background:none;padding:12px calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+#veil.cheio{background:#2b1026a6}
+#box{max-height:58dvh;box-shadow:0 10px 40px #0007}
+#veil.cheio #box{max-height:100%}
+@media(orientation:landscape){#veil{justify-content:flex-end;align-items:center}#box{width:min(620px,56%);max-height:100%}#veil.cheio{justify-content:center}#veil.cheio #box{width:min(760px,100%)}}
+@media(max-height:480px){body{font-size:16px}#box{padding:14px 18px 16px;gap:10px}.who h2{font-size:23px}.who{gap:12px}.opts{gap:7px}button{min-height:44px;padding:8px 16px}#goal b{font-size:18px}}
+details summary{cursor:pointer;font-weight:700;min-height:32px}
+#cover{position:absolute;inset:0;z-index:6;overflow:auto;background:linear-gradient(100deg,#2b1026c9 0,#2b102666 42%,#2b102600 66%),linear-gradient(180deg,#2b102600 55%,#2b1026d9)}
+#cover>div{min-height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:calc(clamp(26px,6vh,64px) + env(safe-area-inset-top)) max(6vw,20px,env(safe-area-inset-right)) calc(clamp(24px,5vh,48px) + env(safe-area-inset-bottom)) max(6vw,20px,env(safe-area-inset-left));color:#fff}
+#cover h1{font-size:clamp(40px,8vw,76px);text-shadow:0 2px 14px #0008}
+#cover header{display:grid;gap:12px;max-width:620px}#cover header p{font-size:19px;font-weight:500;max-width:30em;text-shadow:0 1px 6px #0009}
+#cover footer{display:grid;gap:12px}#cover footer p{font-size:15px;max-width:46em}
+#cover .main{background:#fff;color:var(--tyr);min-height:54px;font-size:19px}#cover .main:hover:not(:disabled){background:var(--soft)}#cover .main:disabled{opacity:.75;cursor:progress}
+#cover .alt{background:var(--tyr);color:#fff;box-shadow:inset 0 0 0 2px #fff}#cover .alt:hover{background:var(--tyr2)}
+#carga{height:6px;border-radius:3px;background:#ffffff38;overflow:hidden;max-width:420px}#carga i{display:block;height:100%;width:0;background:var(--gold)}
+@media(orientation:portrait){#cover{background:linear-gradient(180deg,#2b1026d9 0,#2b102699 30%,#2b102600 48%,#2b102600 58%,#2b1026e6 80%)}}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head><body>
+<div id="app">
+<canvas id="tela" aria-label="Mundo do jogo: ande com o analógico ou com as setas"></canvas>
+<div id="nome" hidden></div>
+<div id="hud" hidden><div id="goal" aria-live="polite"></div><button id="bLog">Diário</button><button id="bSnd" aria-pressed="true">Som</button></div>
+<div id="tip" role="status" hidden></div>
+<div id="joy" aria-hidden="true" hidden><i></i></div>
+<button id="act" hidden></button>
+<div id="veil" hidden><div id="box" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<section id="cover"><div>
+<header><h1>Os passos do Mestre</h1><p>Caminhe como Jesus da Galileia à Judeia, ouça as pessoas, junte as pistas e resolva oito mistérios do Novo Testamento.</p></header>
+<footer><div id="carga"><i></i></div><div class="row"><button id="bGo" class="main" disabled>Preparando o caminho…</button><button id="bNew" class="alt" hidden>Recomeçar do zero</button><button id="bQuiz" class="alt">Só o quiz</button></div>
+<p id="aviso">As falas são paráfrases dos Evangelhos, com a passagem indicada para você ler na sua Bíblia. As distâncias foram encurtadas, e a aparência das pessoas e de alguns prédios é imaginada a partir do que se conhece da época.</p></footer>
+</div></section>
+</div>
+<script type="module" src="js/jogo.js"></script>
+</body></html>

@@ -1,0 +1,8 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Retratos</title><base href="../"><script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<script type="module">
+// Desenha o retrato de cada figura para as janelas do jogo (usado uma vez, na preparação dos arquivos).
+import * as THREE from 'three';import{carregarModelo,definirTecido,Pessoa}from'./js/pessoas.js';import{FIGURA}from'./js/mundo.js';
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(224,224);r.toneMapping=THREE.ACESFilmicToneMapping;const c=new THREE.Scene();c.background=new THREE.Color('#b9a888');const l=new THREE.TextureLoader();
+c.add(new THREE.HemisphereLight(0xe8eef5,0xb09570,1.9));const s=new THREE.DirectionalLight(0xffe6c4,2.6);s.position.set(1.2,2.6,2);c.add(s);const ln=await l.loadAsync('recursos/texturas/linho_n.webp');ln.wrapS=ln.wrapT=THREE.RepeatWrapping;definirTecido(ln);await l.loadAsync('recursos/texturas/dobra.webp');const cam=new THREE.PerspectiveCamera(24,1,.1,20);
+window.fazer=async f=>{const[m,o]=FIGURA[f],p=new Pessoa(await carregarModelo(m,l),o);p.t=1.2;p.animar(0,0,'parado');await new Promise(k=>setTimeout(k,60));p.grupo.rotation.y=-.3;c.add(p.grupo);const h=p.altura;cam.position.set(0,h*.925,1.28);cam.lookAt(0,h*.9,0);r.render(c,cam);const u=r.domElement.toDataURL('image/webp',.85);c.remove(p.grupo);return u};window.figuras=Object.keys(FIGURA);
+</script>

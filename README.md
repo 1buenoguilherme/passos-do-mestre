@@ -11,6 +11,12 @@ Jogo 2D no mesmo estilo: quinze mistérios, do cesto no Nilo ao monte Nebo, com 
 
 - https://1buenoguilherme.github.io/passos-do-mestre/moises/ (arquivo `moises/index.html`)
 
+## Buscai e achareis
+
+Jogo de objetos escondidos: cinco cenas cheias de gente e bichos (arca de Noé, Nilo, Belém, mar e Jerusalém), com dez alvos e cinco candeias em cada uma. Os esconderijos mudam a cada nova partida.
+
+- https://1buenoguilherme.github.io/passos-do-mestre/achareis/ (pasta `achareis`: `desenhos.js` tem as figuras, `cenas.js` as cenas e pistas, `jogo.js` as regras)
+
 ## Observações
 
 A versão 3D precisa de um servidor web: aberta direto do disco, ela não carrega.

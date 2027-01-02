@@ -1,7 +1,8 @@
 {
 const CHAVE='biblia-em-um-ano',$=s=>document.querySelector(s),tela=$('#tela');
+// parou: {'tudo-10-biblia':{dia:0,n:12}} = no dia 0, leu os 12 primeiros versículos.
 // cfg: escolha em uso. lidos: {'tudo-10-biblia':{'0':'2027-01-02'}} guarda cada plano à parte
-let S={cfg:null,lidos:{},letra:20},IND,dias=[],rasc={obra:'tudo',min:10,ordem:'biblia'};
+let S={cfg:null,lidos:{},parou:{},letra:20},IND,dias=[],rasc={obra:'tudo',min:10,ordem:'biblia'};
 try{const v=JSON.parse(localStorage.getItem(CHAVE));if(v)S={...S,...v}}catch{}
 const salva=()=>{try{localStorage.setItem(CHAVE,JSON.stringify(S))}catch{}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
@@ -16,6 +17,18 @@ const proximo=()=>dias.findIndex((_,i)=>!lidos()[i]);
 const prazo=n=>n<60?`${n} dias`:n===365?'1 ano':n>700?'2 anos':`${Math.round(n/30.4)} meses`;
 const leuHoje=()=>Object.values(lidos()).includes(iso(new Date()));
 function seguidos(){const s=new Set(Object.values(lidos()));let n=0,d=leuHoje()?0:-1;while(s.has(iso(daqui(d)))){n++;d--}return n}
+// Versículos de um dia, em ordem, com as palavras somadas até cada um
+function versosDia(d){
+  const l=[];let soma=0;
+  for(const t of d.trechos)for(let c=t.c1;c<=t.c2;c++)for(let v=c===t.c1?t.v1:1,z=c===t.c2?t.v2:IND[t.b].caps[c-1].length;v<=z;v++)l.push({b:t.b,c,v,soma:soma+=Math.abs(IND[t.b].caps[c-1][v-1])});
+  return l;
+}
+const parou=i=>{const x=S.parou[chave(S.cfg)];return x&&x.dia===i?x.n:0}; // quantos versículos do dia já leu
+const ref=x=>`${IND[x.b].nome} ${x.c}:${x.v}`;
+const num=n=>n.toLocaleString('pt-BR');
+const falta=(l,n)=>({v:l.length-n,min:Math.max(1,Math.round((l.at(-1).soma-(n?l[n-1].soma:0))/PPM))});
+const txtFalta=f=>`${f.v===1?'Falta 1 versículo':`Faltam ${f.v} versículos`}, cerca de ${f.min} min`;
+const conclui=i=>{lidos()[i]=iso(new Date());if(parou(i))delete S.parou[chave(S.cfg)];salva()};
 const termina=n=>data(daqui(n-1));
 
 // Estrada: linha central com largura que diminui ao longe
@@ -47,7 +60,7 @@ function ligaEscolha(){
     $('#res').textContent=`${d.length} dias de leitura. ${n?`Você já leu ${n} neste plano.`:`Começando hoje, termina em ${termina(d.length)}.`} O primeiro dia é ${nomes(d[0])}.`};
   f.addEventListener('change',mostra);mostra();
   f.addEventListener('submit',e=>{e.preventDefault();usa(le())});
-  const z=$('#zera');if(z)z.onclick=()=>{if(z.dataset.ok){S.lidos[chave(S.cfg)]={};salva();mostraTela();return}z.dataset.ok=1;z.textContent='Toque de novo para apagar o progresso'};
+  const z=$('#zera');if(z)z.onclick=()=>{if(z.dataset.ok){S.lidos[chave(S.cfg)]={};delete S.parou[chave(S.cfg)];salva();mostraTela();return}z.dataset.ok=1;z.textContent='Toque de novo para apagar o progresso'};
 }
 function usa(c){S.cfg=c;dias=fazPlano(IND,c);salva();mostraTela()}
 
@@ -56,26 +69,40 @@ function hoje(){
     tela.innerHTML=topo(`<h1>A Bíblia inteira em 10 minutos por dia</h1><p>São 365 leituras, com o texto completo aqui mesmo. Você lê, marca e segue a estrada.</p><button class="b" id="ja">Começar hoje</button>`)+escolha();
     $('#ja').onclick=()=>usa({obra:'tudo',min:10,ordem:'biblia'});cena(0);ligaEscolha();return;
   }
-  const i=proximo(),n=Object.keys(lidos()).length,d=dias[i],feito=leuHoje(),seg=seguidos(),resta=dias.length-n;
+  const i=proximo(),n=Object.keys(lidos()).length,d=dias[i],feito=leuHoje(),seg=seguidos(),resta=dias.length-n,l=d&&versosDia(d),np=d?parou(i):0,f=d&&falta(l,np),L=lidos();
+  const versos=dias.reduce((s,x,k)=>s+(L[k]?0:versosDia(x).length),0)-np,ult=Object.keys(L).map(Number).sort((a,b)=>a-b).filter(k=>i<0||k<i).pop();
   tela.innerHTML=topo(i<0?`<h1>Você chegou ao fim da estrada</h1><p>${OBRAS[S.cfg.obra].nome}: ${dias.length} leituras concluídas.</p><a class="b" href="#biblia">Abrir a Bíblia</a>`
-    :`<p>${feito?'A leitura de hoje está feita. A próxima é o dia':'Dia'} ${i+1} de ${dias.length}</p><h1>${esc(nomes(d))}</h1><p>Cerca de ${minutos(d)} de leitura</p><a class="b" href="#dia-${i+1}">${feito?'Adiantar a leitura':'Ler agora'}</a>`)
-   +`<section class="band num"><p><b>${Math.floor(n/dias.length*100)}%</b>do caminho</p><p><b>${seg}</b>${seg===1?'dia seguido':'dias seguidos'}</p><p><b>${resta}</b>${resta===1?'leitura restante':'leituras restantes'}</p></section>`
-   +(i<0?'':`<section class="band" style="padding-bottom:0"><p class="res">Lendo um por dia, você termina em ${termina(resta+(feito?1:0))}. Se pular um dia, é só continuar de onde parou.</p></section>`)+escolha();
-  cena(n/dias.length);ligaEscolha();
+    :`<p>${feito?'A leitura de hoje está feita. A próxima é o dia':'Dia'} ${i+1} de ${dias.length}</p><h1>${esc(nomes(d))}</h1><p>${np?`Você parou em ${esc(ref(l[np-1]))}. ${txtFalta(f)}.`:`${l.length} versículos, cerca de ${minutos(d)}`}</p><a class="b" href="#dia-${i+1}">${np?'Continuar de onde parei':feito?'Adiantar a leitura':'Ler agora'}</a>`)
+   +`<section class="band num"><p><b>${Math.floor(n/dias.length*100)}%</b>do caminho</p><p><b>${num(resta)}</b>${resta===1?'dia que falta':'dias que faltam'}</p><p><b>${num(versos)}</b>${versos===1?'versículo que falta':'versículos que faltam'}</p><p><b>${seg}</b>${seg===1?'dia seguido':'dias seguidos'}</p></section>`
+   +(i<0?'':`<section class="band" style="padding-bottom:0">${parada(i)}<p class="res" style="margin-top:28px">Lendo um por dia, você termina em ${termina(resta+(feito?1:0))}. Se pular um dia, é só continuar de onde parou.</p>${ult>=0?`<p style="margin-top:10px"><a class="lk" href="#dia-${ult+1}">Rever o dia ${ult+1}</a></p>`:''}</section>`)+escolha();
+  cena(n/dias.length);ligaEscolha();if(d)ligaParada(i);
 }
-function lista(){
-  if(!S.cfg){location.hash='hoje';return}
-  const p=proximo(),L=lidos();let h='';
-  for(let a=0;a<dias.length;a+=30){const z=Math.min(a+30,dias.length),f=dias.slice(a,z).filter((_,k)=>L[a+k]).length;
-    h+=`<details ${p>=a&&p<z?'open':''}><summary>Dias ${a+1} a ${z}<span>${f} de ${z-a} lidos</span></summary><ol>${dias.slice(a,z).map((d,k)=>{const i=a+k;return `<li><a href="#dia-${i+1}" class="${L[i]?'ok':''} ${i===p?'hj':''}" aria-label="Dia ${i+1}, ${esc(nomes(d))}${L[i]?', lido':''}"><i></i><span>Dia ${i+1}</span><span>${esc(nomes(d))}</span><small>${minutos(d)}</small></a></li>`}).join('')}</ol></details>`}
-  tela.innerHTML=`<section class="band"><h1 style="font-size:36px;margin-bottom:8px">Todos os dias</h1><p class="sub" style="margin-bottom:20px">${OBRAS[S.cfg.obra].nome}, ${S.cfg.min} minutos por dia</p>${h}</section>`;
+// "Não conseguiu ler tudo?": a pessoa diz os minutos ou o versículo, e o site calcula o que falta
+function parada(i){
+  const n=parou(i);
+  return `<form id="fpar" class="par"><h2>Não conseguiu ler tudo?</h2><p>Diga quantos minutos leu e o site calcula onde você parou. Se souber o versículo certo, é só ajustar.</p>
+  <div class="campos"><label>Minutos que leu<input id="pmin" type="number" inputmode="numeric" min="0" max="600"></label><label>Parou no capítulo<select id="pcap"></select></label><label>Versículo<select id="pver"></select></label></div>
+  <p class="res" id="pres" aria-live="polite"></p><div class="row"><button id="psalva">Salvar onde parei</button>${n?'<button type="button" class="alt" id="papaga">Apagar a marcação</button>':''}</div></form>`;
+}
+function ligaParada(i){
+  const l=versosDia(dias[i]),cap=$('#pcap'),ver=$('#pver'),caps=[...new Set(l.map(x=>x.b+'-'+x.c))];let n=parou(i);
+  cap.innerHTML=caps.map(k=>{const [b,c]=k.split('-');return `<option value="${k}">${esc(IND[b].nome)} ${c}</option>`}).join('');
+  const enche=()=>{ver.innerHTML=l.map((x,j)=>x.b+'-'+x.c===cap.value?`<option value="${j+1}">${x.v}</option>`:'').join('')};
+  const conta=()=>{$('#psalva').disabled=!n;$('#pres').textContent=!n?`A leitura do dia tem ${l.length} versículos.`:n===l.length?'Você leu tudo. Ao salvar, o dia fica concluído.':`Você parou em ${ref(l[n-1])}. ${txtFalta(falta(l,n))} para fechar o dia.`};
+  const mostra=()=>{const x=l[Math.max(n,1)-1];cap.value=x.b+'-'+x.c;enche();ver.value=Math.max(n,1);conta()};
+  $('#pmin').oninput=e=>{const w=(+e.target.value||0)*PPM;n=w>=l.at(-1).soma?l.length:l.filter(x=>x.soma<=w).length;if(w>0)n=Math.max(1,n);mostra()};
+  cap.onchange=()=>{enche();n=+ver.value;conta()};ver.onchange=()=>{n=+ver.value;conta()};
+  $('#fpar').onsubmit=e=>{e.preventDefault();if(!n)return;if(n===l.length)conclui(i);else{S.parou[chave(S.cfg)]={dia:i,n};salva()}
+    if(location.hash&&location.hash!=='#hoje')location.hash='hoje';else mostraTela()};
+  const a=$('#papaga');if(a)a.onclick=()=>{delete S.parou[chave(S.cfg)];salva();mostraTela()};
+  mostra();
 }
 const cache={};
 const livro=id=>cache[id]||=fetch(`livros/${id}.json`).then(r=>{if(!r.ok)throw r.status;return r.json()}).catch(e=>{delete cache[id];throw e});
 async function texto(ts){
   const ls=await Promise.all(ts.map(t=>livro(IND[t.b].id)));let h='';
   ts.forEach((t,k)=>{for(let c=t.c1;c<=t.c2;c++){const vs=ls[k][c-1];h+=`<h2>${esc(IND[t.b].nome)}${vs&&ls[k].length>1?' '+c:''}</h2>`;
-    for(let v=c===t.c1?t.v1:1,z=c===t.c2?t.v2:vs.length;v<=z;v++)h+=vs[v-1]?`<p><sup>${v}</sup>${esc(vs[v-1])}</p>`:`<p class="falta"><sup>${v}</sup>Este versículo não está nos manuscritos que a tradução segue.</p>`}});
+    for(let v=c===t.c1?t.v1:1,z=c===t.c2?t.v2:vs.length;v<=z;v++)h+=vs[v-1]?`<p data-v><sup>${v}</sup>${esc(vs[v-1])}</p>`:`<p class="falta" data-v><sup>${v}</sup>Este versículo não está nos manuscritos que a tradução segue.</p>`}});
   return h;
 }
 let vez=0;
@@ -86,11 +113,16 @@ async function poe(ts){
 }
 function dia(i){
   if(!S.cfg||!dias[i]){location.hash='hoje';return}
-  const d=dias[i],ok=lidos()[i];
-  tela.innerHTML=`<article class="ler"><header><p class="sub">Dia ${i+1} de ${dias.length}, cerca de ${minutos(d)}</p><h1>${esc(nomes(d))}</h1></header><div class="txt" id="txt"><p class="falta">Abrindo o texto…</p></div>
-  <div class="fim" hidden>${ok?`<p>Você já marcou este dia como lido.</p><div class="row">${dias[i+1]?`<a class="b" href="#dia-${i+2}">Ir para o dia ${i+2}</a>`:''}<button class="alt" id="marca">Desmarcar</button></div>`:`<button id="marca">Concluir o dia ${i+1}</button>`}</div></article>`;
-  $('#marca').onclick=()=>{if(ok){delete lidos()[i];salva();dia(i)}else{lidos()[i]=iso(new Date());salva();location.hash='hoje'}};
-  poe(d.trechos);
+  const d=dias[i],ok=lidos()[i],l=versosDia(d),np=ok?0:parou(i);
+  tela.innerHTML=`<article class="ler"><header><p class="sub">Dia ${i+1} de ${dias.length}, ${l.length} versículos, cerca de ${minutos(d)}</p><h1>${esc(nomes(d))}</h1></header><div class="txt" id="txt"><p class="falta">Abrindo o texto…</p></div>
+  <div class="fim" hidden>${ok?`<p>Você já marcou este dia como lido.</p><div class="row">${dias[i+1]?`<a class="b" href="#dia-${i+2}">Ir para o dia ${i+2}</a>`:''}<button class="alt" id="marca">Desmarcar</button></div>`:`<button id="marca">Concluir o dia ${i+1}</button>${i===proximo()?parada(i):''}`}</div></article>`;
+  if(!ok&&i===proximo())ligaParada(i);
+  $('#marca').onclick=()=>{if(ok){delete lidos()[i];salva();dia(i)}else{conclui(i);location.hash='hoje'}};
+  poe(d.trechos).then(()=>{ // quem parou no meio volta direto ao próximo versículo
+    const ps=document.querySelectorAll('#txt p[data-v]');if(!np||ps.length!==l.length)return;
+    for(let k=0;k<np;k++)ps[k].classList.add('ja');
+    ps[np].insertAdjacentHTML('beforebegin',`<p class="aqui" id="aqui">Continue daqui. ${txtFalta(falta(l,np))}.</p>`);$('#aqui').scrollIntoView();
+  });
 }
 function biblia(){
   const g=(a,b)=>IND.slice(a,b).map(l=>`<a class="b alt" href="#${l.id}">${esc(l.nome)}</a>`).join('');
@@ -107,10 +139,10 @@ function capitulo(b,c){
 function mostraTela(){
   vez++;
   const h=location.hash.slice(1),[a,n]=h.split('-'),b=IND.findIndex(l=>l.id===a);
-  const aba=b>=0||a==='biblia'?'biblia':a==='dias'||a==='dia'?'dias':'hoje';
+  const aba=b>=0||a==='biblia'?'biblia':'hoje';
   document.querySelectorAll('nav a').forEach(x=>x.hash==='#'+aba?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
   $('.tam').style.visibility=a==='dia'||b>=0?'':'hidden';
-  if(b>=0)capitulo(b,+n||0);else if(a==='biblia')biblia();else if(a==='dias')lista();else if(a==='dia')dia(n-1);else hoje();
+  if(b>=0)capitulo(b,+n||0);else if(a==='biblia')biblia();else if(a==='dia')dia(n-1);else hoje();
   scrollTo(0,0);
 }
 const letra=x=>{S.letra=Math.min(30,Math.max(16,S.letra+x));document.documentElement.style.setProperty('--f',S.letra+'px');salva()};

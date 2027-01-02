@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>A Bíblia em um ano</title>
-<meta name="claude:search" content="Plano de leitura da Bíblia em português, com o texto completo. A pessoa escolhe o que ler e quantos minutos por dia, abre a leitura do dia, marca como lida e acompanha o progresso numa estrada ilustrada que leva a uma cidade no alto do monte. Também permite abrir qualquer capítulo. Devocional diário, leitura bíblica anual.">
+<meta name="claude:search" content="Plano de leitura da Bíblia em português, com o texto completo. A pessoa escolhe o que ler e quantos minutos por dia, abre a leitura do dia, marca como lida ou registra onde parou, vê quantos dias e versículos faltam e acompanha o progresso numa estrada ilustrada que leva a uma cidade no alto do monte. Também permite abrir qualquer capítulo. Devocional diário, leitura bíblica anual.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Alegreya:wght@400;500&family=Marcellus&display=swap">
 <style>
@@ -32,8 +32,9 @@ nav button{background:none;padding:8px 12px;border-radius:0}
 #topo p{font-size:20px;line-height:1.35;max-width:24em}
 #topo .b{background:#fff;color:#17305e;min-height:54px;font-size:19px;padding-inline:26px}
 @media(min-width:800px){#topo>div{padding-bottom:60px}#topo h1,#topo p{max-width:480px}}
-.num{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;background:var(--azul);color:#fff;padding-block:20px}
+.num{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;background:var(--azul);color:#fff;padding-block:20px}
 .num b{display:block;font:400 clamp(24px,5vw,38px)/1.1 Marcellus,Georgia,serif}
+@media(min-width:700px){.num{grid-template-columns:repeat(4,minmax(0,1fr))}}
 form{display:grid;gap:28px}
 fieldset{border:0;padding:0;margin:0}legend{font:400 22px/1.2 Marcellus,Georgia,serif;padding:0 0 10px}
 .ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
@@ -44,16 +45,13 @@ fieldset{border:0;padding:0;margin:0}legend{font:400 22px/1.2 Marcellus,Georgia,
 .ops label:has(:checked){background:var(--teal);color:#fff}
 .ops label:has(:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
 .res{font-size:19px;line-height:1.4}
-details{border-top:1px solid var(--soft)}
-summary{padding:14px 4px;cursor:pointer;font-weight:700;font-size:19px}
-summary span{font-weight:400;color:var(--fraco);margin-left:8px;font-size:17px}
-ol{list-style:none;margin:0 0 16px;padding:0}
-ol a{display:grid;grid-template-columns:28px 64px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:48px;padding:8px;border-radius:8px;color:inherit;text-decoration:none}
-ol a:hover{background:var(--soft)}
-ol i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--fraco)}
-ol .ok i{background:var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6 11.5l3.5 3.5L16 8' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E");box-shadow:none}
-ol .hj{background:var(--soft);font-weight:700}
-ol small{font-size:15px;color:var(--fraco)}
+.lk{color:var(--tealt);font-weight:700}
+.par{gap:14px;width:100%;background:var(--soft);border-radius:14px;padding:22px clamp(16px,3vw,28px)}.par h2{margin:0;font-size:26px}
+.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}.campos label{display:grid;gap:5px;font-weight:700;align-content:end}
+input[type=number],select{width:100%;min-height:48px;padding:8px 12px;border:2px solid var(--fraco);border-radius:10px;background:var(--bg);color:var(--ink);font:500 18px "Alegreya Sans",Candara,sans-serif}
+.par .alt{background:var(--bg)}
+button:disabled{opacity:.5;cursor:default}
+.txt .ja{opacity:.6}.txt .aqui{font:700 17px/1.4 "Alegreya Sans",sans-serif;color:#fff;background:var(--teal);border-radius:10px;padding:10px 14px;margin-block:14px}
 .ler{max-width:680px;margin:auto;padding:28px 18px 64px}
 .ler header{display:grid;gap:6px;margin-bottom:8px}
 .ler h1{font-size:clamp(30px,6vw,40px)}
@@ -69,7 +67,7 @@ sup{font:700 .62em/1 "Alegreya Sans",sans-serif;color:var(--tealt);margin-right:
 .livros .b{justify-content:start;text-align:left;font-weight:500}.caps .b{padding:0}
 footer{background:var(--azul);color:#fff;display:grid;gap:10px}footer a{color:var(--gold)}footer p{max-width:44em}
 </style></head><body>
-<nav aria-label="Principal"><a href="#hoje">Hoje</a><a href="#dias">Dias</a><a href="#biblia">Bíblia</a>
+<nav aria-label="Principal"><a href="#hoje">Hoje</a><a href="#biblia">Bíblia</a>
 <span class="tam"><button id="menor" aria-label="Diminuir a letra">A−</button><button id="maior" aria-label="Aumentar a letra">A+</button></span></nav>
 <main id="tela" tabindex="-1"><p class="band">Abrindo…</p></main>
 <template id="cena">
